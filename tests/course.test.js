@@ -49,3 +49,8 @@ test('search pages on disk match the source files', () => {
     assert.match(out[f], /<meta name="description" content="[^"<>]{50,260}">/, f);
   });
 });
+test('the course page describes itself to search engines', () => {
+  const { SITE } = require('../build.js'), html = build();
+  assert.ok(html.includes(`<link rel="canonical" href="${SITE}">`));
+  assert.strictEqual(JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@type'], 'Course');
+});
