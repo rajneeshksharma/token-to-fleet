@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speculative decoding explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="A tiny, super-fast helper AI guesses the next few words ahead, and the big smart AI checks all those guesses in one quick glance—giving you the big AI’s exact quality at 2× the speed.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/speculative-decoding.html">
+<meta property="og:title" content="Speculative decoding explained: LLM inference in plain words">
+<meta property="og:description" content="A tiny, super-fast helper AI guesses the next few words ahead, and the big smart AI checks all those guesses in one quick glance—giving you the big AI’s exact quality at 2× the speed.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/speculative-decoding.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 4: Boss level</p><h1>Speculative decoding</h1></div></div>
+<p class="lead">A tiny, super-fast helper AI guesses the next few words ahead, and the big smart AI checks all those guesses in one quick glance—giving you the big AI’s exact quality at 2× the speed.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like a paralegal rapidly drafting the next four standard sentences of a contract so the senior partner can review and stamp all four in one glance—only rewriting where she disagrees.</p></div><div><h2>What the system does</h2><p>Speculative decoding uses a tiny, lightning-fast &quot;draft&quot; model (or draft heads) to guess the next several tokens ahead, then lets the giant target model verify all guesses in a single parallel forward pass.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Accelerates single-stream decode speed (2×–3× lower ITL) with mathematically identical output quality to the giant target model.</p></div><div><h2>You pay</h2><p>Burns extra FLOPs verifying rejected draft tokens—under heavy batch load or unpredictable creative text, it can actually hurt total system throughput.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Draft lookahead K = 3–6 tokens; Acceptance rate α = 60%–85% → ~1.8×–2.8× speedup</span></div>
+<p><a class="btn main" href="../#/learn/16">Try Speculative decoding in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--speculative-config</code> with a method and <code>num_speculative_tokens</code>.</dd><dt>Watch this</dt><dd>Accepted divided by drafted tokens: <code>vllm:spec_decode_num_accepted_tokens_per_pos</code> and its draft twin.</dd><dt>Common mistake</dt><dd>Leaving it on at peak load. With no spare compute, rejected guesses slow everyone down.</dd><dt>Practise</dt><dd>In the speculation lab, find the acceptance rate where speedup falls below 1× on a busy server.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Exploits idle Tensor Core FLOPs during memory-bound decode: verifying K+1 tokens in parallel reads target model weights ONCE from HBM. Rejection sampling guarantees exact target distribution p(x), yielding E[tokens/step] = (1 - α^{K+1}) / (1 - α).</p>
+<div class="pn"><a class="btn" href="tensor-parallelism.html">Back: Tensor parallelism</a><a class="btn main" href="disaggregated-serving.html">Next: Disaggregated serving</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

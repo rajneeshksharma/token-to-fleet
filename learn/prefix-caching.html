@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefix caching explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="When many questions start with the exact same instructions or background document, the AI reads and saves that shared beginning once so it can skip re-reading it next time.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/prefix-caching.html">
+<meta property="og:title" content="Prefix caching explained: LLM inference in plain words">
+<meta property="og:description" content="When many questions start with the exact same instructions or background document, the AI reads and saves that shared beginning once so it can skip re-reading it next time.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/prefix-caching.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 3: Advanced</p><h1>Prefix caching</h1></div></div>
+<p class="lead">When many questions start with the exact same instructions or background document, the AI reads and saves that shared beginning once so it can skip re-reading it next time.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like photocopying a standard 10-page legal boilerplate header once in the morning and only handwriting the client-specific final paragraph for each customer.</p></div><div><h2>What the system does</h2><p>Prefix caching (automatic KV reuse) keeps the precomputed KV cache blocks of shared prompt beginnings—like system instructions, few-shot examples, or shared documents—in memory across requests.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Slashes TTFT by up to 5×–10× and eliminates redundant prefill GPU compute whenever prompts share common prefixes.</p></div><div><h2>You pay</h2><p>Consumes cache memory to retain warm KV blocks, adds hash-lookup &amp; eviction bookkeeping, and gives zero benefit if the very first token differs.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Cache Hit Rate: 0–95%+ (high in agentic loops, coding assistants &amp; multi-turn chat)</span></div>
+<p><a class="btn main" href="../#/learn/13">Try Prefix caching in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--enable-prefix-caching</code>. Then order prompts: fixed text first, changing text last.</dd><dt>Watch this</dt><dd><code>vllm:prefix_cache_hits</code> divided by <code>vllm:prefix_cache_queries</code>.</dd><dt>Common mistake</dt><dd>A timestamp, user name or random ID on line one. Everything after it misses.</dd><dt>Practise</dt><dd>Audit one prompt template. Move every changing field below the last fixed line.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Fixed-size token blocks (e.g. 16 tokens) are hashed rolling-tree style (RadixAttention / hash-chain: H_k = hash(H_{k-1}, tokens_k)). Matching prefix blocks skip prefill compute and point directly to cached physical KV pages.</p>
+<div class="pn"><a class="btn" href="prefill-vs-decode.html">Back: Prefill vs decode</a><a class="btn main" href="paged-attention.html">Next: Paged attention</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

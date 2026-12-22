@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autoscaling and cold starts explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="Adding servers when crowds arrive. The catch: a new AI server takes minutes to wake up, because it must first load an enormous brain file.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/autoscaling-and-cold-starts.html">
+<meta property="og:title" content="Autoscaling and cold starts explained: LLM inference in plain words">
+<meta property="og:description" content="Adding servers when crowds arrive. The catch: a new AI server takes minutes to wake up, because it must first load an enormous brain file.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/autoscaling-and-cold-starts.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 6: Production operator</p><h1>Autoscaling and cold starts</h1></div></div>
+<p class="lead">Adding servers when crowds arrive. The catch: a new AI server takes minutes to wake up, because it must first load an enormous brain file.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Calling extra taxi drivers after the concert ends. They help, but only if you rang before the last song.</p></div><div><h2>What the system does</h2><p>Autoscaling changes the number of replicas with demand. For LLMs the slow part is the cold start: getting a GPU, pulling the image, loading weights and compiling before the first token.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>You pay for the traffic you have rather than the peak you fear.</p></div><div><h2>You pay</h2><p>Scaling late is worse than not scaling. Until the new replica is ready, the queue keeps growing.</p></div></div>
+<div class="fact"><b>In numbers</b><span>140 GB of weights: about 2 minutes from a 1.2 GB/s network volume, about 15 seconds from fast local NVMe at 10 GB/s, plus startup</span></div>
+<p><a class="btn main" href="../#/learn/29">Try Autoscaling and cold starts in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>Scale on queue length or KV usage, keep a warm minimum, and store weights near the GPU. <code>--enable-sleep-mode</code> can park a model quickly.</dd><dt>Watch this</dt><dd><code>vllm:num_requests_waiting</code> per replica, and measured time from “scale up” to first token.</dd><dt>Common mistake</dt><dd>Scaling on GPU utilization. It reads near 100% on a healthy server and on a drowning one.</dd><dt>Practise</dt><dd>Measure or estimate each part of your cold start. Name the largest one and how you would halve it.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Backlog at ready time = (λ − μ) · T_cold. Trigger early enough that spare capacity covers growth during T_cold: scale when load &gt; capacity − growth_rate · T_cold. Queue depth and tokens in flight lead; GPU utilization lags and saturates.</p>
+<div class="pn"><a class="btn" href="admission-control.html">Back: Admission control</a><a class="btn main" href="cost-per-million-tokens.html">Next: Cost per million tokens</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

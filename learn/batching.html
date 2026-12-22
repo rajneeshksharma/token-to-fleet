@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batching explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="Instead of answering one person at a time, the server groups many people’s questions together and works on them at the same time to save effort.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/batching.html">
+<meta property="og:title" content="Batching explained: LLM inference in plain words">
+<meta property="og:description" content="Instead of answering one person at a time, the server groups many people’s questions together and works on them at the same time to save effort.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/batching.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 2: Medium</p><h1>Batching</h1></div></div>
+<p class="lead">Instead of answering one person at a time, the server groups many people’s questions together and works on them at the same time to save effort.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like a ski gondola carrying 24 skiers up the mountain in one trip instead of running the heavy steel cable car up and down for one person at a time.</p></div><div><h2>What the system does</h2><p>Batching groups multiple user requests together so the GPU loads the giant model weights from memory once and applies them to many requests simultaneously.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Dramatically boosts GPU compute utilization and total system throughput by amortizing HBM weight reads across B requests.</p></div><div><h2>You pay</h2><p>Consumes B× more KV cache memory and eventually stretches per-token latency once compute or queuing limits are hit.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Batch size B = 1 to 256+ concurrent sequences</span></div>
+<p><a class="btn main" href="../#/learn/6">Try Batching in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--max-num-seqs</code> (how many requests) and <code>--max-num-batched-tokens</code> (how many tokens per step).</dd><dt>Watch this</dt><dd><code>vllm:num_requests_running</code> against your configured maximum.</dd><dt>Common mistake</dt><dd>Raising batch size until memory runs out, then blaming the model for being slow.</dd><dt>Practise</dt><dd>In the roofline lab, find the batch size where decode stops being memory-bound.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Reading W bytes of weights for B tokens converts B separate Matrix-Vector (GEMV) ops into a dense Matrix-Matrix (GEMM) multiply, lifting arithmetic intensity ~B× toward the GPU’s FLOP/byte roofline.</p>
+<div class="pn"><a class="btn" href="context-window.html">Back: Context window</a><a class="btn main" href="kv-cache.html">Next: KV cache</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

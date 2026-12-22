@@ -36,3 +36,16 @@ test('the first-page demonstration tells the truth', () => {
   const before = run({ cache: false, prec: 'fp16' }), after = run({ cache: true, prec: 'fp8' });
   assert.ok(before.good < 0.05 && Math.round(before.ttft50) >= 45 && after.good > 0.95 && after.ttft50 < 0.25 && after.costM < before.costM * 0.55);
 });
+test('search pages on disk match the source files', () => {
+  const { pages, SITE } = require('../build.js'), out = pages();
+  for (const f in out) assert.strictEqual(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), out[f], `Run "node build.js" and commit ${f}`);
+  const concept = Object.keys(out).filter(f => /^learn\/.+\.html$/.test(f) && f !== 'learn/index.html');
+  assert.strictEqual(concept.length, 40, 'one page per concept, no slug clashes');
+  concept.forEach(f => {
+    const url = SITE + f;
+    assert.ok(out[f].includes(`<link rel="canonical" href="${url}">`), f);
+    assert.ok(out['sitemap.xml'].includes(`<loc>${url}</loc>`), f);
+    assert.ok(out['learn/index.html'].includes(`href="${f.slice(6)}"`), f);
+    assert.match(out[f], /<meta name="description" content="[^"<>]{50,260}">/, f);
+  });
+});

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disaggregated serving explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="Using two separate teams of computers—one team only reads incoming questions, and another team only types out answers—so giant incoming documents never cause typing hiccups for active chats.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/disaggregated-serving.html">
+<meta property="og:title" content="Disaggregated serving explained: LLM inference in plain words">
+<meta property="og:description" content="Using two separate teams of computers—one team only reads incoming questions, and another team only types out answers—so giant incoming documents never cause typing hiccups for active chats.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/disaggregated-serving.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 4: Boss level</p><h1>Disaggregated serving</h1></div></div>
+<p class="lead">Using two separate teams of computers—one team only reads incoming questions, and another team only types out answers—so giant incoming documents never cause typing hiccups for active chats.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like separating a restaurant’s heavy prep kitchen from its plating counter: huge catering prep bursts never block waiters from smoothly plating dishes for seated guests.</p></div><div><h2>What the system does</h2><p>Disaggregated serving separates Prefill and Decode onto two dedicated pools of GPUs, shipping the freshly built KV cache from a Prefill worker over high-speed network to a Decode worker.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Eliminates prefill-decode interference so TTFT and ITL can be independently tuned, hardware-matched, and scaled to meet strict SLAs.</p></div><div><h2>You pay</h2><p>Requires ultra-fast RDMA networking (InfiniBand / RoCE) to transfer multi-gigabyte KV caches quickly, plus complex cross-pool orchestration.</p></div></div>
+<div class="fact"><b>In numbers</b><span>P:D GPU ratios (e.g., 2 Prefill nodes : 4 Decode nodes); KV transfer over 400 Gbps RDMA</span></div>
+<p><a class="btn main" href="../#/learn/17">Try Disaggregated serving in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--kv-transfer-config</code> on separate prefill and decode servers, usually driven by llm-d or Dynamo.</dd><dt>Watch this</dt><dd><code>vllm:nixl_xfer_time_seconds</code>, plus queue depth on each pool.</dd><dt>Common mistake</dt><dd>Splitting a small fleet. With two or three GPUs, chunked prefill gives most of the benefit for none of the complexity.</dd><dt>Practise</dt><dd>In the playground, use 8K prompts on 4 replicas and compare P99 gap with the split off and on.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">DistServe / Splitwise architecture: Prefill pool runs at high FLOP utilization (small TP, high compute) while Decode pool runs large batches with high HBM capacity/bandwidth, transferring KV tensors layer-by-layer asynchronously.</p>
+<div class="pn"><a class="btn" href="speculative-decoding.html">Back: Speculative decoding</a><a class="btn main" href="kv-aware-routing.html">Next: KV-aware routing</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

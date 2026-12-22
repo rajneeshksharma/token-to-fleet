@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Throughput explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="How many total words per second an AI server can pump out across all users combined.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/throughput.html">
+<meta property="og:title" content="Throughput explained: LLM inference in plain words">
+<meta property="og:description" content="How many total words per second an AI server can pump out across all users combined.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/throughput.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 1: Easy</p><h1>Throughput</h1></div></div>
+<p class="lead">How many total words per second an AI server can pump out across all users combined.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like a highway’s traffic capacity: latency is how fast your single car drives (65 mph), while throughput is how many total cars cross a toll plaza per minute across 8 lanes.</p></div><div><h2>What the system does</h2><p>Throughput is the total volume of tokens (or completed requests) an inference server churns out across all concurrent users every second.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Higher throughput amortizes expensive hourly GPU cost over far more tokens, slashing $/million tokens.</p></div><div><h2>You pay</h2><p>Packing huge batches to maximize total throughput makes each individual user wait longer per token (higher latency).</p></div></div>
+<div class="fact"><b>In numbers</b><span>Tokens/sec (tok/s) or Requests/sec (RPS); e.g., 1,500–6,000+ tok/s per GPU node</span></div>
+<p><a class="btn main" href="../#/learn/4">Try Throughput in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--max-num-seqs</code> raises how many requests share each step.</dd><dt>Watch this</dt><dd>Rate of <code>vllm:generation_tokens</code> per second, next to latency.</dd><dt>Common mistake</dt><dd>Quoting peak tokens per second from a benchmark that ignored latency.</dd><dt>Practise</dt><dd>In the playground, raise the request rate until throughput stops growing. That plateau is your capacity.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Throughput = Active_Batch_Size / T_step (for decode). Raising batch size B increases arithmetic intensity in GEMMs until GPU Tensor Cores saturate (the roofline knee), after which latency rises linearly with B.</p>
+<div class="pn"><a class="btn" href="latency.html">Back: Latency</a><a class="btn main" href="context-window.html">Next: Context window</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

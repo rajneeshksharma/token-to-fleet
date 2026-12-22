@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention kernels explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="Clever low-level code that does exactly the same maths but in an order that keeps the graphics card’s fastest memory busy, so nothing sits waiting.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/attention-kernels.html">
+<meta property="og:title" content="Attention kernels explained: LLM inference in plain words">
+<meta property="og:description" content="Clever low-level code that does exactly the same maths but in an order that keeps the graphics card’s fastest memory busy, so nothing sits waiting.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/attention-kernels.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 5: Engine tuner</p><h1>Attention kernels</h1></div></div>
+<p class="lead">Clever low-level code that does exactly the same maths but in an order that keeps the graphics card’s fastest memory busy, so nothing sits waiting.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Marking exam papers in piles that fit on your desk, rather than walking to the archive for each page. The marks are identical; the walking disappears.</p></div><div><h2>What the system does</h2><p>Kernels such as FlashAttention compute attention in small tiles that stay in fast on-chip memory, instead of writing a huge score matrix out to main GPU memory and reading it back.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Same output, large speedup on long prompts, and memory that grows with length rather than length squared.</p></div><div><h2>You pay</h2><p>Kernels are specific to hardware and data type. New chips and new attention shapes need new kernels, and fallbacks are slow.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Attention memory: O(N) with FlashAttention, O(N²) if the score matrix is stored</span></div>
+<p><a class="btn main" href="../#/learn/24">Try Attention kernels in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>Usually automatic. Check startup logs for the attention backend and for graph capture succeeding.</dd><dt>Watch this</dt><dd>Prefill tokens per second at 1K and at 32K prompts. A steep fall points to a missing kernel.</dd><dt>Common mistake</dt><dd>Upgrading the model and not noticing it silently fell back to a generic kernel.</dd><dt>Practise</dt><dd>Find which attention backend your engine reports at startup, and what it would use on a different GPU.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Storing scores for N = 32K in 16-bit needs 2 GB per head. Tiling keeps a block of queries and keys in SRAM, accumulates a running softmax, and never materialises the matrix. FLOPs stay the same; HBM traffic falls.</p>
+<div class="pn"><a class="btn" href="compact-attention-gqa-and-mla.html">Back: Compact attention (GQA and MLA)</a><a class="btn main" href="kv-cache-offloading.html">Next: KV cache offloading</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

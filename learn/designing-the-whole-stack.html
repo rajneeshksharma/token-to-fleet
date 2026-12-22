@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designing the whole stack explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="Choosing the right combination for a real situation, in the right order, and being able to say why you left things out.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/designing-the-whole-stack.html">
+<meta property="og:title" content="Designing the whole stack explained: LLM inference in plain words">
+<meta property="og:description" content="Choosing the right combination for a real situation, in the right order, and being able to say why you left things out.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/designing-the-whole-stack.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 8: Fleet architect</p><h1>Designing the whole stack</h1></div></div>
+<p class="lead">Choosing the right combination for a real situation, in the right order, and being able to say why you left things out.</p>
+<div class="pair"><div><h2>Picture it</h2><p>An architect’s brief before drawings. Who lives here, what is the budget, what is the soil like. The roof tiles come last.</p></div><div><h2>What the system does</h2><p>Architecture is ordering decisions: understand the traffic, set targets, choose model and precision, size one replica, then add replicas, routing and separation only when a measurement asks for them.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>A design you can defend, with a number behind every component and a known next step when traffic doubles.</p></div><div><h2>You pay</h2><p>Each added technique needs people to run it. Complexity you did not need is the most common failure.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Usual order of return: prefix caching → precision → batch limits → replicas and routing → speculation → disaggregation → wide-EP</span></div>
+<p><a class="btn main" href="../#/learn/40">Try Designing the whole stack in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>Your own checklist. Write the target first and refuse to discuss tools before it exists.</dd><dt>Watch this</dt><dd>Goodput per dollar for the whole service, week over week.</dd><dt>Common mistake</dt><dd>Starting from the most advanced technique because it is interesting. Start from the traffic.</dd><dt>Practise</dt><dd>Take the six incidents in the playground. For each, write the smallest change that works and one tempting change you rejected.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Work backwards. Peak rate λ and targets give goodput per replica g from a load test. Replicas = ceil(λ ÷ (g · 0.7)). In-flight = λ · latency, and KV needed = in-flight · tokens · KV_bytes. If KV or compute per replica does not fit, change model, precision or GPU before adding machinery.</p>
+<div class="pn"><a class="btn" href="wide-expert-parallelism.html">Back: Wide expert parallelism</a><a class="btn main" href="../#/play">Finish in the playground</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

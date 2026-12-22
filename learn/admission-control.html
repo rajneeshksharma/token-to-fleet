@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admission control explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="A polite doorman. When the place is full, it is kinder to say “try again in a moment” than to let everyone in and serve nobody well.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/admission-control.html">
+<meta property="og:title" content="Admission control explained: LLM inference in plain words">
+<meta property="og:description" content="A polite doorman. When the place is full, it is kinder to say “try again in a moment” than to let everyone in and serve nobody well.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/admission-control.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 6: Production operator</p><h1>Admission control</h1></div></div>
+<p class="lead">A polite doorman. When the place is full, it is kinder to say “try again in a moment” than to let everyone in and serve nobody well.</p>
+<div class="pair"><div><h2>Picture it</h2><p>An emergency department. Triage orders patients by need, and ambulances are diverted before the corridors fill up.</p></div><div><h2>What the system does</h2><p>Admission control decides which requests may enter, in what order, and which to refuse early. Priorities let urgent traffic pass background work; queue limits stop a backlog from ruining everyone.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Goodput stays high in overload, because accepted requests still finish on time.</p></div><div><h2>You pay</h2><p>Some users get a refusal. You need clear retry behaviour and a fair rule for who waits.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Queue limit ≈ capacity in requests per second × the longest wait you will accept</span></div>
+<p><a class="btn main" href="../#/learn/28">Try Admission control in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--scheduling-policy priority</code>, plus <code>--max-num-queued-reqs</code> or <code>--max-num-queued-tokens</code>. Excess requests get HTTP 503.</dd><dt>Watch this</dt><dd><code>vllm:admission_rejections</code> and <code>vllm:num_requests_waiting</code>, side by side.</dd><dt>Common mistake</dt><dd>Retrying refused requests immediately. Clients must back off, or refusals turn into a storm.</dd><dt>Practise</dt><dd>In the load lab, set the rate 20% over capacity. Compare goodput with and without a queue limit.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">If a replica completes μ requests per second and the target wait is W, admitting more than μ·W waiting requests guarantees misses. With arrivals λ &gt; μ, an unlimited queue grows by (λ − μ) every second and goodput tends to 0.</p>
+<div class="pn"><a class="btn" href="load-testing.html">Back: Load testing</a><a class="btn main" href="autoscaling-and-cold-starts.html">Next: Autoscaling and cold starts</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

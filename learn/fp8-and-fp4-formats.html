@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FP8 and FP4 formats explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="Newer graphics cards can do maths directly on very short numbers, so shrinking the brain file speeds up the thinking too, not only the loading.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/fp8-and-fp4-formats.html">
+<meta property="og:title" content="FP8 and FP4 formats explained: LLM inference in plain words">
+<meta property="og:description" content="Newer graphics cards can do maths directly on very short numbers, so shrinking the brain file speeds up the thinking too, not only the loading.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/fp8-and-fp4-formats.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 8: Fleet architect</p><h1>FP8 and FP4 formats</h1></div></div>
+<p class="lead">Newer graphics cards can do maths directly on very short numbers, so shrinking the brain file speeds up the thinking too, not only the loading.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Shorthand. A secretary who can only read longhand must expand every note first. One who thinks in shorthand works at full speed.</p></div><div><h2>What the system does</h2><p>FP8 and FP4 are small floating-point formats with hardware support. FP4 stores values in blocks with shared scales so that four bits still cover a useful range.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Less memory, less traffic, and more operations per second at once, when the GPU supports the format natively.</p></div><div><h2>You pay</h2><p>Accuracy needs care: some layers stay at higher precision, and calibration data must resemble your traffic.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Dense peak per GPU: H100 989 TFLOPS FP16, 1,979 FP8, no FP4. B200 2,250 FP16, 4,500 FP8, 9,000 FP4</span></div>
+<p><a class="btn main" href="../#/learn/38">Try FP8 and FP4 formats in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>Pick the checkpoint format to match the GPU generation. FP8 for Hopper, FP4 for Blackwell once your evaluation passes.</dd><dt>Watch this</dt><dd>Task accuracy per format, then goodput per dollar.</dd><dt>Common mistake</dt><dd>Expecting 4-bit weights to speed up long-prompt reading on an H100.</dd><dt>Practise</dt><dd>In the playground, switch an H100 long-prompt workload from FP8 to 4-bit. Explain why first-token time gets worse.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">FP4 has 1 sign, 2 exponent and 1 mantissa bit: only 16 codes. Block scaling gives every small group of values its own scale, so stored size is about 4.5 bits per weight. Weight-only INT4 on Hopper expands to 16-bit first, so prefill gains little.</p>
+<div class="pn"><a class="btn" href="built-in-drafting-eagle-and-mtp.html">Back: Built-in drafting (EAGLE and MTP)</a><a class="btn main" href="wide-expert-parallelism.html">Next: Wide expert parallelism</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

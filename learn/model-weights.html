@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model weights explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="This is the AI’s permanent brain memory—billions of saved numbers that hold everything the AI learned during training so it knows how to answer you.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/model-weights.html">
+<meta property="og:title" content="Model weights explained: LLM inference in plain words">
+<meta property="og:description" content="This is the AI’s permanent brain memory—billions of saved numbers that hold everything the AI learned during training so it knows how to answer you.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/model-weights.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 1: Easy</p><h1>Model weights</h1></div></div>
+<p class="lead">This is the AI’s permanent brain memory—billions of saved numbers that hold everything the AI learned during training so it knows how to answer you.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like the laminated master recipe book in a restaurant kitchen: chefs read those exact measurements for every dish they cook, without rewriting the book during dinner service.</p></div><div><h2>What the system does</h2><p>Model weights are the billions of frozen numerical parameters learned during training that store all of the model’s knowledge and reasoning behavior during inference.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>More weights generally unlock stronger reasoning, richer world knowledge, and better nuance across complex tasks.</p></div><div><h2>You pay</h2><p>Every token generated must stream all active weights from GPU memory into compute cores—directly driving VRAM footprint and per-token latency.</p></div></div>
+<div class="fact"><b>In numbers</b><span>7B to 670B+ parameters; FP16 memory ≈ 2 bytes per parameter (70B ≈ 140 GB)</span></div>
+<p><a class="btn main" href="../#/learn/2">Try Model weights in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--dtype</code> and <code>--quantization</code> decide bytes per weight. The model choice decides everything else.</dd><dt>Watch this</dt><dd>GPU memory right after startup, before any traffic.</dd><dt>Common mistake</dt><dd>Buying GPUs that fit the weights with nothing left over. Weights must leave room for the KV cache or you serve one user at a time.</dd><dt>Practise</dt><dd>For a 32B model, work out weight memory at FP16, FP8 and 4-bit in your head. Check it in the KV lab.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">VRAM_weights = P × (bits_per_weight / 8). During autoregressive decoding (batch=1), arithmetic intensity is ~1 FLOP/byte, making generation strictly memory-bandwidth bound: T_step ≥ VRAM_weights / BW_HBM.</p>
+<div class="pn"><a class="btn" href="tokens.html">Back: Tokens</a><a class="btn main" href="latency.html">Next: Latency</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

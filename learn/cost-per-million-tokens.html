@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost per million tokens explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="What it costs you to produce a fixed amount of AI writing. A cheap graphics card that sits idle is more expensive than a pricey one that stays busy.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/cost-per-million-tokens.html">
+<meta property="og:title" content="Cost per million tokens explained: LLM inference in plain words">
+<meta property="og:description" content="What it costs you to produce a fixed amount of AI writing. A cheap graphics card that sits idle is more expensive than a pricey one that stays busy.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/cost-per-million-tokens.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 6: Production operator</p><h1>Cost per million tokens</h1></div></div>
+<p class="lead">What it costs you to produce a fixed amount of AI writing. A cheap graphics card that sits idle is more expensive than a pricey one that stays busy.</p>
+<div class="pair"><div><h2>Picture it</h2><p>The cost per passenger of a bus route. The bus costs the same whether four people ride or forty.</p></div><div><h2>What the system does</h2><p>Unit cost is GPU dollars per hour divided by useful tokens per hour. It ties every technique in this course to money, because each one changes tokens per GPU-hour at a given quality of service.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Lets you compare GPUs, precisions and vendors on one honest scale, and shows whether self-hosting beats an API.</p></div><div><h2>You pay</h2><p>It is easy to flatter. Quoted at full load it can be several times lower than what quiet nights and headroom really give you.</p></div></div>
+<div class="fact"><b>In numbers</b><span>December 2026 medians on specialist clouds: about $4.29 (H100), $5.00 (H200), $8.10 (B200) per GPU-hour</span></div>
+<p><a class="btn main" href="../#/learn/30">Try Cost per million tokens in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>Utilization first, then goodput per GPU, then price. Most teams start with price.</dd><dt>Watch this</dt><dd>Cost per million tokens that met the target, averaged over a full week.</dd><dt>Common mistake</dt><dd>Using throughput at the benchmark peak. Bill yourself for the average hour, not the best one.</dd><dt>Practise</dt><dd>In the cost lab, size a service with 2 million requests a day. Then cut the bill by a third without breaking the target.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">$ per million = GPU_count · $/hour ÷ (goodput tokens/s · 3,600 ÷ 10⁶). Replicas = ceil(peak rate ÷ (goodput per replica · target utilization)). Requests in flight = rate × latency (Little’s law).</p>
+<div class="pn"><a class="btn" href="autoscaling-and-cold-starts.html">Back: Autoscaling and cold starts</a><a class="btn main" href="structured-outputs.html">Next: Structured outputs</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

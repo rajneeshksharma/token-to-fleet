@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wide expert parallelism explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="Spreading one specialist-based AI across dozens of graphics cards, so each specialist gets enough visitors to stay busy.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/wide-expert-parallelism.html">
+<meta property="og:title" content="Wide expert parallelism explained: LLM inference in plain words">
+<meta property="og:description" content="Spreading one specialist-based AI across dozens of graphics cards, so each specialist gets enough visitors to stay busy.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/wide-expert-parallelism.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 8: Fleet architect</p><h1>Wide expert parallelism</h1></div></div>
+<p class="lead">Spreading one specialist-based AI across dozens of graphics cards, so each specialist gets enough visitors to stay busy.</p>
+<div class="pair"><div><h2>Picture it</h2><p>A regional hospital network. One clinic cannot keep a heart surgeon busy; thirty clinics referring to the same surgeon can.</p></div><div><h2>What the system does</h2><p>Wide-EP runs one mixture-of-experts model across many GPUs or a whole rack. Experts are spread out once, while attention and KV cache are replicated per rank as data-parallel workers.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Frees large amounts of memory for KV cache and gives every expert a proper batch.</p></div><div><h2>You pay</h2><p>All-to-all traffic at every layer demands an excellent network, and a single failed GPU can stall the whole group.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Published IBM and Red Hat demo: 3–9× KV cache capacity over tensor parallelism, depending on layout</span></div>
+<p><a class="btn main" href="../#/learn/39">Try Wide expert parallelism in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--enable-expert-parallel</code> with <code>--data-parallel-size</code>, <code>--enable-eplb</code>, usually together with split prefill and decode.</dd><dt>Watch this</dt><dd>Tokens per expert per step, and time spent in all-to-all exchange.</dd><dt>Common mistake</dt><dd>Reaching for it with one server and light traffic. It pays off when there are enough requests to fill every expert.</dd><dt>Practise</dt><dd>For 256 experts with 8 active, compute the batch needed for 64 tokens per expert.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">With 256 experts and 8 chosen per token, an expert sees b·8/256 tokens per step. At b = 32 that is one token, which is hopeless for batching. At b = 4,096 it is 128. Wide groups pool enough tokens to push experts up the roofline.</p>
+<div class="pn"><a class="btn" href="fp8-and-fp4-formats.html">Back: FP8 and FP4 formats</a><a class="btn main" href="designing-the-whole-stack.html">Next: Designing the whole stack</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

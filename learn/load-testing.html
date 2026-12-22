@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load testing explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="Rehearsing a busy day before it happens, with pretend users who keep arriving even when the server is struggling, just as real ones do.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/load-testing.html">
+<meta property="og:title" content="Load testing explained: LLM inference in plain words">
+<meta property="og:description" content="Rehearsing a busy day before it happens, with pretend users who keep arriving even when the server is struggling, just as real ones do.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/load-testing.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 6: Production operator</p><h1>Load testing</h1></div></div>
+<p class="lead">Rehearsing a busy day before it happens, with pretend users who keep arriving even when the server is struggling, just as real ones do.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Testing a restaurant with ten friends who politely wait their turn, against opening the doors on a Friday night. The friends slow down when the kitchen does; the street does not.</p></div><div><h2>What the system does</h2><p>An open-loop test sends requests at a fixed rate whatever the server does. A closed-loop test keeps N users who each wait for a reply before asking again. Only the first shows what overload looks like.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Finds your real capacity: the highest arrival rate that still meets your latency targets.</p></div><div><h2>You pay</h2><p>A trustworthy test needs realistic lengths, realistic shared prefixes and enough time. Quick tests flatter you.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Requests per second at which goodput stays above, say, 95%</span></div>
+<p><a class="btn main" href="../#/learn/27">Try Load testing in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>vllm bench serve</code> with <code>--request-rate</code> for open loop, or <code>--max-concurrency</code> for closed loop.</dd><dt>Watch this</dt><dd>Goodput against offered rate. The point where it bends is your capacity.</dd><dt>Common mistake</dt><dd>Benchmarking with random prompts and prefix caching on, or identical prompts and claiming the hit rate as normal.</dd><dt>Practise</dt><dd>In the load lab, overload the server in both modes and compare what each dashboard would have told you.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Closed loop: arrival rate = N ÷ (latency + think time), so slowness reduces load and hides the queue. This is coordinated omission. Open loop draws gaps from an exponential distribution with mean 1/λ and measures from the time each request was due.</p>
+<div class="pn"><a class="btn" href="tail-latency.html">Back: Tail latency</a><a class="btn main" href="admission-control.html">Next: Admission control</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

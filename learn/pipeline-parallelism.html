@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline parallelism explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="An assembly line. The first machines handle the first part of the brain, pass the work along, and start on the next person straight away.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/pipeline-parallelism.html">
+<meta property="og:title" content="Pipeline parallelism explained: LLM inference in plain words">
+<meta property="og:description" content="An assembly line. The first machines handle the first part of the brain, pass the work along, and start on the next person straight away.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/pipeline-parallelism.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 8: Fleet architect</p><h1>Pipeline parallelism</h1></div></div>
+<p class="lead">An assembly line. The first machines handle the first part of the brain, pass the work along, and start on the next person straight away.</p>
+<div class="pair"><div><h2>Picture it</h2><p>A car wash with stations for soap, rinse and dry. One car still takes the full time, but three cars are always in progress.</p></div><div><h2>What the system does</h2><p>Pipeline parallelism places different layers on different GPUs or servers. Each stage passes activations to the next, so it needs little bandwidth but does not make a single request faster.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Fits models across servers joined by ordinary networks, and keeps throughput up when several batches are in flight.</p></div><div><h2>You pay</h2><p>Per-token time does not fall and gains network hops. Uneven stages leave some GPUs idle.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Data passed per token per hop: hidden size × 2 bytes ≈ 16 KB for a 70B model</span></div>
+<p><a class="btn main" href="../#/learn/36">Try Pipeline parallelism in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--pipeline-parallel-size</code> across servers, <code>--tensor-parallel-size</code> within each server.</dd><dt>Watch this</dt><dd>Utilization per stage. A gap between stages means the split is uneven.</dd><dt>Common mistake</dt><dd>Using pipeline stages to fix slow streaming. It raises capacity, not single-user speed.</dd><dt>Practise</dt><dd>You have two 8-GPU servers joined by 100 Gb Ethernet and a model needing 12 GPUs. Choose TP and PP sizes and justify them.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Step latency = Σ stage times + (stages − 1)·hop. Throughput ≈ 1 ÷ slowest stage, when at least as many micro-batches as stages are in flight. Compare tensor parallelism: 2 all-reduces per layer, about 160 synchronisations per token on 80 layers.</p>
+<div class="pn"><a class="btn" href="long-context-serving.html">Back: Long-context serving</a><a class="btn main" href="built-in-drafting-eagle-and-mtp.html">Next: Built-in drafting (EAGLE and MTP)</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

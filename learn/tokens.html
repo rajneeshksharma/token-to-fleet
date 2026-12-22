@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokens explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="AI does not read whole sentences at once—it chops text into small word-pieces (like &quot;play&quot; + &quot;ing&quot;) and reads or writes one small piece at a time.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/tokens.html">
+<meta property="og:title" content="Tokens explained: LLM inference in plain words">
+<meta property="og:description" content="AI does not read whole sentences at once—it chops text into small word-pieces (like &quot;play&quot; + &quot;ing&quot;) and reads or writes one small piece at a time.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/tokens.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 1: Easy</p><h1>Tokens</h1></div></div>
+<p class="lead">AI does not read whole sentences at once—it chops text into small word-pieces (like &quot;play&quot; + &quot;ing&quot;) and reads or writes one small piece at a time.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like LEGO bricks for language: instead of molding a custom statue for every possible word in the dictionary, you snap together reusable standard bricks like &quot;un&quot;, &quot;believ&quot;, and &quot;able&quot;.</p></div><div><h2>What the system does</h2><p>Tokens are the bite-sized chunks of characters—words, subwords, punctuation, or code fragments—that an AI model actually reads as input and generates one by one as output.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Compact vocabulary (~32k–128k pieces) that can represent any word, code snippet, or emoji without &quot;unknown word&quot; failures.</p></div><div><h2>You pay</h2><p>Rare words, non-English scripts, or long numbers split into many tokens—inflating compute cost, latency, and context usage.</p></div></div>
+<div class="fact"><b>In numbers</b><span>1 token ≈ 0.75 English words (~4 chars); Vocab size: 32k–128k tokens</span></div>
+<p><a class="btn main" href="../#/learn/1">Try Tokens in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>There is no server knob. The lever is the prompt: shorter formats, fewer IDs, less boilerplate.</dd><dt>Watch this</dt><dd><code>vllm:prompt_tokens</code> and <code>vllm:generation_tokens</code>, split by endpoint.</dd><dt>Common mistake</dt><dd>Estimating cost from words or characters. JSON, code and non-English text can use two to four times more tokens.</dd><dt>Practise</dt><dd>Take one real prompt from your app, count its tokens with the model’s own tokenizer, then cut 30% without changing the answer.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Byte-Pair Encoding (BPE) merges frequent byte/character pairs into integer IDs in [0, V-1]. Sequence length N counts tokens (not words): attention compute scales with N, and generation executes 1 forward decode step per output token.</p>
+<div class="pn"><span></span><a class="btn main" href="model-weights.html">Next: Model weights</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

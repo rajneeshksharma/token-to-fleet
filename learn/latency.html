@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latency explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="Simply how long you have to wait after clicking &quot;Send&quot; until you get your answer back.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/latency.html">
+<meta property="og:title" content="Latency explained: LLM inference in plain words">
+<meta property="og:description" content="Simply how long you have to wait after clicking &quot;Send&quot; until you get your answer back.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/latency.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 1: Easy</p><h1>Latency</h1></div></div>
+<p class="lead">Simply how long you have to wait after clicking &quot;Send&quot; until you get your answer back.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like ordering an espresso at a café counter: latency is the stopwatch reading on your wrist from saying &quot;one latte, please&quot; to taking your actual sip.</p></div><div><h2>What the system does</h2><p>Latency is the end-to-end wall-clock waiting time from the moment a user sends a prompt until the response starts or finishes arriving.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Optimizing for low latency makes chatbots, voice assistants, and IDE coding copilots feel snappy and human-speed.</p></div><div><h2>You pay</h2><p>Running tiny batches or dedicating extra GPUs to shave milliseconds off single-user latency lowers GPU utilization and raises dollar cost per token.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Milliseconds (ms) or seconds (s); Interactive E2E targets: ~0.5s – 4.0s</span></div>
+<p><a class="btn main" href="../#/learn/3">Try Latency in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>Batch limits, prompt length and GPU count all move latency. No single “fast” switch exists.</dd><dt>Watch this</dt><dd><code>vllm:e2e_request_latency_seconds</code> as P50 and P99, never as an average.</dd><dt>Common mistake</dt><dd>Reporting one latency number. Waiting for the first word and waiting between words have different causes and different fixes.</dd><dt>Practise</dt><dd>Time ten calls to any LLM API. Write down first-token time and total time separately.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">E2E Latency = T_network + T_queue + TTFT + ITL × (N_output - 1). Production teams track tail percentiles (P50, P95, P99) because queuing spikes hit P99 long before averages move.</p>
+<div class="pn"><a class="btn" href="model-weights.html">Back: Model weights</a><a class="btn main" href="throughput.html">Next: Throughput</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

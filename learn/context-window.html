@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context window explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="The AI’s short-term memory limit—how much conversation and uploaded text it can keep in view during one chat before older parts no longer fit.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/context-window.html">
+<meta property="og:title" content="Context window explained: LLM inference in plain words">
+<meta property="og:description" content="The AI’s short-term memory limit—how much conversation and uploaded text it can keep in view during one chat before older parts no longer fit.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/context-window.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 1: Easy</p><h1>Context window</h1></div></div>
+<p class="lead">The AI’s short-term memory limit—how much conversation and uploaded text it can keep in view during one chat before older parts no longer fit.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like the size of an architect’s desk: you can only spread out so many blueprint pages plus blank scratchpad sheets before older pages fall off the edge.</p></div><div><h2>What the system does</h2><p>The context window is the maximum combined budget of input prompt tokens plus generated output tokens a model can hold in working focus during a single request.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Large context windows let you feed entire codebases, legal contracts, or multi-hour transcripts without lossy chunking.</p></div><div><h2>You pay</h2><p>Longer active contexts quadratically increase prefill attention work and linearly bloat per-request KV cache memory.</p></div></div>
+<div class="fact"><b>In numbers</b><span>8K, 32K, 128K, up to 1M+ tokens (system + history + prompt + output must fit)</span></div>
+<p><a class="btn main" href="../#/learn/5">Try Context window in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--max-model-len</code> caps it. Setting it lower than the model’s maximum protects memory.</dd><dt>Watch this</dt><dd>Histogram of <code>vllm:request_prompt_tokens</code>. Look at the longest 1%.</dd><dt>Common mistake</dt><dd>Reserving the full advertised window when your real prompts are 3K tokens.</dd><dt>Practise</dt><dd>Find the P99 prompt length of one product you know, then choose a sensible <code>--max-model-len</code> for it.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Constraint: N_system + N_history + N_prompt + N_generated ≤ L_max. Self-attention prefill FLOPs scale as O(N²) over active context length N, while KV cache memory grows as O(N) per concurrent request.</p>
+<div class="pn"><a class="btn" href="throughput.html">Back: Throughput</a><a class="btn main" href="batching.html">Next: Batching</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

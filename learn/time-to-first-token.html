@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time to first token explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="The initial silence after you hit &quot;Send&quot; before the very first word of the AI’s answer pops up on your screen.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/time-to-first-token.html">
+<meta property="og:title" content="Time to first token explained: LLM inference in plain words">
+<meta property="og:description" content="The initial silence after you hit &quot;Send&quot; before the very first word of the AI’s answer pops up on your screen.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/time-to-first-token.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 2: Medium</p><h1>Time to first token</h1></div></div>
+<p class="lead">The initial silence after you hit &quot;Send&quot; before the very first word of the AI’s answer pops up on your screen.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like turning on a hot-water faucet: TTFT is the pause while cold water clears the pipes before hot water first hits your hands.</p></div><div><h2>What the system does</h2><p>Time to First Token (TTFT) measures how long a user stares at a blank state after hitting Send before the very first word pops onto the screen.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Low TTFT makes an application feel immediately alive and responsive, even if the full answer takes 5 seconds to stream.</p></div><div><h2>You pay</h2><p>Prioritizing ultra-low TTFT for sudden long-prompt bursts can preempt ongoing generations and cause stuttering for other users.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Milliseconds (ms); Chat SLA: &lt; 300–500 ms; Long-context RAG: 1,000–3,000+ ms</span></div>
+<p><a class="btn main" href="../#/learn/9">Try Time to first token in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>Prefix caching, prompt length, <code>--max-num-batched-tokens</code>, and enough replicas to avoid queueing.</dd><dt>Watch this</dt><dd><code>vllm:time_to_first_token_seconds</code> beside <code>vllm:request_queue_time_seconds</code>.</dd><dt>Common mistake</dt><dd>Tuning prefill when the time is actually spent in the queue.</dd><dt>Practise</dt><dd>In the playground, make first-token time double without touching prompt length. The queue is how.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">TTFT = T_queue + T_prefill(N_prompt) + T_first_sample. Because prefill processes all N_prompt tokens in parallel, TTFT is heavily compute-bound and spikes sharply with long prompts or queuing delay.</p>
+<div class="pn"><a class="btn" href="quantization.html">Back: Quantization</a><a class="btn main" href="inter-token-latency.html">Next: Inter-token latency</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

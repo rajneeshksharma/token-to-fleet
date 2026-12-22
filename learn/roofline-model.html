@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roofline model explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="A one-picture test that tells you whether your GPU is waiting for data or waiting for maths, so you know which upgrade would actually help.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/roofline-model.html">
+<meta property="og:title" content="Roofline model explained: LLM inference in plain words">
+<meta property="og:description" content="A one-picture test that tells you whether your GPU is waiting for data or waiting for maths, so you know which upgrade would actually help.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/roofline-model.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 5: Engine tuner</p><h1>Roofline model</h1></div></div>
+<p class="lead">A one-picture test that tells you whether your GPU is waiting for data or waiting for maths, so you know which upgrade would actually help.</p>
+<div class="pair"><div><h2>Picture it</h2><p>A kitchen with a slow pantry runner and fast chefs. Ordering one dish leaves the chefs idle; ordering thirty of the same dish means one pantry trip feeds everybody. Past some point the chefs are the limit and more orders just wait.</p></div><div><h2>What the system does</h2><p>The roofline model plots achievable speed against how much maths you do per byte read. The sloped part is limited by memory bandwidth, the flat part by compute, and the corner between them is the batch size worth aiming for.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>You stop guessing. One calculation says whether quantization, bigger batches, or more compute will move the number.</p></div><div><h2>You pay</h2><p>It is an upper bound. Real servers also lose time to synchronisation, scheduling and uneven batches.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Corner for an H100 at FP8: 1,979 TFLOPS ÷ 3.35 TB/s ≈ 590 FLOPs per byte (about 300 tokens per step, before KV reads)</span></div>
+<p><a class="btn main" href="../#/learn/21">Try Roofline model in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>Batch size moves you right. Precision moves the roof. The GPU model moves both.</dd><dt>Watch this</dt><dd><code>vllm:estimated_flops_per_gpu_total</code> and <code>vllm:estimated_read_bytes_per_gpu_total</code> (turn on <code>--enable-mfu-metrics</code>).</dd><dt>Common mistake</dt><dd>Treating high GPU utilization in nvidia-smi as proof of efficiency. It only says something was running.</dd><dt>Practise</dt><dd>Find the corner batch for a 70B FP8 model at 1K context, then again at 16K. Explain the change.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Attainable FLOP/s = min(peak_FLOPs, intensity × bandwidth). For decode with batch b: intensity ≈ 2·P·b ÷ (P·bytes + b·context·KV_bytes). KV reads grow with b too, so long contexts flatten the slope and the corner may never be reached.</p>
+<div class="pn"><a class="btn" href="goodput.html">Back: Goodput</a><a class="btn main" href="chunked-prefill.html">Next: Chunked prefill</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

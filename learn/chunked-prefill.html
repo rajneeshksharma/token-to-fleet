@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chunked prefill explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="Instead of making everyone pause while the AI reads one huge document, the server reads it in slices and keeps typing to everyone else between slices.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/chunked-prefill.html">
+<meta property="og:title" content="Chunked prefill explained: LLM inference in plain words">
+<meta property="og:description" content="Instead of making everyone pause while the AI reads one huge document, the server reads it in slices and keeps typing to everyone else between slices.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/chunked-prefill.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 5: Engine tuner</p><h1>Chunked prefill</h1></div></div>
+<p class="lead">Instead of making everyone pause while the AI reads one huge document, the server reads it in slices and keeps typing to everyone else between slices.</p>
+<div class="pair"><div><h2>Picture it</h2><p>A cashier with a customer who has 300 coupons. Scanning ten coupons between each regular customer keeps the queue moving, though the coupon customer finishes a little later.</p></div><div><h2>What the system does</h2><p>Chunked prefill splits a long prompt into pieces and packs each piece into the same step as ongoing decodes, under a fixed token budget per step.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Removes the long freezes that active streams feel when a big prompt arrives, and fills idle compute in decode steps.</p></div><div><h2>You pay</h2><p>The long prompt itself finishes later when the budget is small, because it is read over more steps.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Budget: 2,048 tokens favours smooth streaming; above 8,192 favours throughput and first-token time</span></div>
+<p><a class="btn main" href="../#/learn/22">Try Chunked prefill in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--max-num-batched-tokens</code> is the budget. <code>--long-prefill-token-threshold</code> caps how much one long prompt may take.</dd><dt>Watch this</dt><dd>P99 of <code>vllm:inter_token_latency_seconds</code> against P95 of <code>vllm:time_to_first_token_seconds</code>. They trade against each other.</dd><dt>Common mistake</dt><dd>Setting the budget once and forgetting it. The right value depends on your prompt lengths.</dd><dt>Practise</dt><dd>In the playground, use 8K prompts. Sweep the budget from 512 to 16K and note which number moves which way.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Each step schedules all running decodes first (one token each), then fills budget − decodes with prompt tokens. Step time ≈ max(memory time, 2·P·(decodes + chunk) ÷ FLOPs). Worst gap is therefore bounded by the budget, not by the longest prompt. Introduced by Sarathi-Serve.</p>
+<div class="pn"><a class="btn" href="roofline-model.html">Back: Roofline model</a><a class="btn main" href="compact-attention-gqa-and-mla.html">Next: Compact attention (GQA and MLA)</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goodput explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="How many answers per second the server delivers that are ALSO fast enough to keep real users happy—because late, laggy answers don’t count as useful output.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/goodput.html">
+<meta property="og:title" content="Goodput explained: LLM inference in plain words">
+<meta property="og:description" content="How many answers per second the server delivers that are ALSO fast enough to keep real users happy—because late, laggy answers don’t count as useful output.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/goodput.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 4: Boss level</p><h1>Goodput</h1></div></div>
+<p class="lead">How many answers per second the server delivers that are ALSO fast enough to keep real users happy—because late, laggy answers don’t count as useful output.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like pizza delivery with a &quot;30-minutes-or-it’s-free&quot; guarantee: baking 200 pizzas an hour (raw throughput) means nothing if traffic makes 150 of them arrive cold in 55 minutes (near-zero goodput).</p></div><div><h2>What the system does</h2><p>Goodput measures the useful throughput—only counting tokens or requests that actually finish within your user-facing latency SLA deadlines (both TTFT and ITL).</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Aligns infrastructure provisioning and autoscaling directly with real user experience and revenue-generating capacity per GPU dollar.</p></div><div><h2>You pay</h2><p>Optimizing for 99% SLA goodput forces you to reject naive max-batch benchmarks and keep headroom for traffic bursts, lowering raw vanity tok/s.</p></div></div>
+<div class="fact"><b>In numbers</b><span>SLA-compliant Req/s or Tok/s (or % of requests meeting both TTFT ≤ X ms &amp; ITL ≤ Y ms)</span></div>
+<p><a class="btn main" href="../#/learn/20">Try Goodput in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>Everything you have learned so far, aimed at one number.</dd><dt>Watch this</dt><dd>Requests meeting both targets, divided by all requests, over a rolling window.</dd><dt>Common mistake</dt><dd>Setting targets nobody asked for. Too strict wastes GPUs, too loose hides unhappy users.</dd><dt>Practise</dt><dd>Write a target for one product: “95% of requests start within X and stream at Y”. Defend both numbers.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Goodput = ∑_{r ∈ Requests} Tokens(r) · 𝟙[TTFT(r) ≤ SLA_TTFT ∧ ITL(r) ≤ SLA_ITL] / Window_Time. Beyond the saturation batch knee, raw throughput plateaus while Goodput collapses toward 0.</p>
+<div class="pn"><a class="btn" href="expert-parallelism.html">Back: Expert parallelism</a><a class="btn main" href="roofline-model.html">Next: Roofline model</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

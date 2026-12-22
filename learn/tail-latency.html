@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tail latency explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="The experience of your unluckiest users. If 1 in 100 replies is painfully slow, someone who sends 100 messages a day meets it every day.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/tail-latency.html">
+<meta property="og:title" content="Tail latency explained: LLM inference in plain words">
+<meta property="og:description" content="The experience of your unluckiest users. If 1 in 100 replies is painfully slow, someone who sends 100 messages a day meets it every day.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/tail-latency.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 6: Production operator</p><h1>Tail latency</h1></div></div>
+<p class="lead">The experience of your unluckiest users. If 1 in 100 replies is painfully slow, someone who sends 100 messages a day meets it every day.</p>
+<div class="pair"><div><h2>Picture it</h2><p>A train line that is on time on average but strands you overnight once a month. You would not describe it as reliable.</p></div><div><h2>What the system does</h2><p>Percentiles describe the spread of waiting times. P50 is a typical request; P99 is the slowest 1%. In serving, the tail comes from queueing, long prompts and preemption, not from the average step.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Designing for P99 gives a service that feels dependable, and reveals trouble earlier than the average does.</p></div><div><h2>You pay</h2><p>Protecting the tail needs spare capacity. The last few percent are the most expensive to buy.</p></div></div>
+<div class="fact"><b>In numbers</b><span>P50, P95, P99. A session with 20 calls meets the P99 or worse about 18% of the time</span></div>
+<p><a class="btn main" href="../#/learn/26">Try Tail latency in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>Headroom, admission limits and chunk budget. Each trims a different cause of slow requests.</dd><dt>Watch this</dt><dd>P99 of first-token time split into <code>vllm:request_queue_time_seconds</code> and prefill time.</dd><dt>Common mistake</dt><dd>Averaging percentiles from several replicas. Merge the histograms, then take the percentile.</dd><dt>Practise</dt><dd>An agent makes 30 calls per task. What share of tasks hit at least one P99 call? Check it with the formula.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">P(at least one slow call in n) = 1 − 0.99ⁿ. For n = 20 that is 18%, for n = 100 it is 63%. Waiting time in a queue grows roughly as ρ ÷ (1 − ρ), so the tail explodes as utilization ρ nears 1.</p>
+<div class="pn"><a class="btn" href="kv-cache-offloading.html">Back: KV cache offloading</a><a class="btn main" href="load-testing.html">Next: Load testing</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

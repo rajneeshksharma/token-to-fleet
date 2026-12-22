@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV cache offloading explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="When someone goes quiet, the server moves its notes about that chat to cheaper storage and brings them back when the person returns, instead of re-reading everything.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/kv-cache-offloading.html">
+<meta property="og:title" content="KV cache offloading explained: LLM inference in plain words">
+<meta property="og:description" content="When someone goes quiet, the server moves its notes about that chat to cheaper storage and brings them back when the person returns, instead of re-reading everything.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/kv-cache-offloading.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 5: Engine tuner</p><h1>KV cache offloading</h1></div></div>
+<p class="lead">When someone goes quiet, the server moves its notes about that chat to cheaper storage and brings them back when the person returns, instead of re-reading everything.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Clearing your desk into a labelled drawer. Fetching the folder takes a moment, but far less than rewriting the notes inside it.</p></div><div><h2>What the system does</h2><p>Offloading copies KV blocks from GPU memory to CPU memory, local SSD or shared storage, then restores them on a cache hit. It turns recomputation into a copy.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Keeps far more conversations warm than GPU memory alone, which cuts first-token time for returning users and agents.</p></div><div><h2>You pay</h2><p>Every tier is slower than the one above. If loading takes longer than re-reading the prompt, offloading makes things worse.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Rough usable speeds: CPU memory over PCIe 5 ≈ 50 GB/s; 400 Gb/s network ≈ 40 GB/s; one NVMe drive ≈ 7–12 GB/s</span></div>
+<p><a class="btn main" href="../#/learn/25">Try KV cache offloading in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--kv-offloading-size</code> in GiB, with <code>--kv-offloading-backend</code> set to <code>native</code> or <code>lmcache</code>.</dd><dt>Watch this</dt><dd><code>vllm:prompt_tokens_cached_by_source</code> shows which tier each hit came from.</dd><dt>Common mistake</dt><dd>Adding a slow disk tier for short prompts, where recomputing is quicker.</dd><dt>Practise</dt><dd>In the tiers lab, find the context length where one SSD starts beating recomputation.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Offload wins when context·KV_bytes ÷ tier_bandwidth &lt; prefill_time(context). Prefill time also has a term in N², so the advantage grows with context length. Smaller KV per token (MLA, 8-bit cache) helps the tier side directly.</p>
+<div class="pn"><a class="btn" href="attention-kernels.html">Back: Attention kernels</a><a class="btn main" href="tail-latency.html">Next: Tail latency</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

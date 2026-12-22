@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tensor parallelism explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="When one AI brain is too big or slow for a single graphics card, you split every step of its thinking evenly across 2, 4, or 8 cards working together at the exact same moment.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/tensor-parallelism.html">
+<meta property="og:title" content="Tensor parallelism explained: LLM inference in plain words">
+<meta property="og:description" content="When one AI brain is too big or slow for a single graphics card, you split every step of its thinking evenly across 2, 4, or 8 cards working together at the exact same moment.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/tensor-parallelism.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 3: Advanced</p><h1>Tensor parallelism</h1></div></div>
+<p class="lead">When one AI brain is too big or slow for a single graphics card, you split every step of its thinking evenly across 2, 4, or 8 cards working together at the exact same moment.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like four movers lifting all four corners of one heavy grand piano together at the exact same moment so it fits up a narrow staircase faster.</p></div><div><h2>What the system does</h2><p>Tensor Parallelism (TP) slices individual layer weight matrices across multiple GPUs so all GPUs collaborate simultaneously on every single token step.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Fits models larger than a single GPU’s VRAM and pools aggregate HBM bandwidth across GPUs to directly reduce both TTFT and ITL.</p></div><div><h2>You pay</h2><p>Requires ultra-fast interconnect (NVLink) because GPUs must synchronize (All-Reduce) twice per Transformer layer—scaling poorly across slow network hops.</p></div></div>
+<div class="fact"><b>In numbers</b><span>TP = 2, 4, or 8 GPUs within a single high-speed NVLink node (900 GB/s NVLink)</span></div>
+<p><a class="btn main" href="../#/learn/15">Try Tensor parallelism in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--tensor-parallel-size</code>. Keep it inside one NVLink-connected server.</dd><dt>Watch this</dt><dd>Time between tokens as GPUs are added. Expect less than a perfect halving.</dd><dt>Common mistake</dt><dd>Using one 8-GPU group when two 4-GPU replicas would serve more users at the same cost.</dd><dt>Practise</dt><dd>In the playground, compare 8 GPUs as 1×8, 2×4 and 4×2 on cost and first-token time.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Megatron-LM style: split first MLP/Attention projection column-wise and second projection row-wise across TP ranks. Requires 2 All-Reduce collectives per layer (2 × L syncs per generated token).</p>
+<div class="pn"><a class="btn" href="paged-attention.html">Back: Paged attention</a><a class="btn main" href="speculative-decoding.html">Next: Speculative decoding</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

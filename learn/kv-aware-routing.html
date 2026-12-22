@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV-aware routing explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="A smart traffic director that sends your message to whichever server computer already remembers the earlier part of your chat or document, avoiding repeat reading work.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/kv-aware-routing.html">
+<meta property="og:title" content="KV-aware routing explained: LLM inference in plain words">
+<meta property="og:description" content="A smart traffic director that sends your message to whichever server computer already remembers the earlier part of your chat or document, avoiding repeat reading work.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/kv-aware-routing.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 4: Boss level</p><h1>KV-aware routing</h1></div></div>
+<p class="lead">A smart traffic director that sends your message to whichever server computer already remembers the earlier part of your chat or document, avoiding repeat reading work.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like a call-center router connecting you back to the exact support agent who already has your case file open on their screen, instead of a random agent who must re-read your 20-page history.</p></div><div><h2>What the system does</h2><p>KV-aware routing is a smart load-balancer strategy that steers incoming requests to whichever GPU replica already holds the matching prefix KV cache in memory, rather than naive round-robin.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Multiplies cluster-wide prefix cache hit rates across multi-replica deployments, cutting fleet TTFT and redundant prefill GPU burn.</p></div><div><h2>You pay</h2><p>Popular shared prefixes can create &quot;hot-spot&quot; load imbalance on one replica unless the router balances cache affinity against queue depth.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Score = prefix-hit benefit minus queue cost, per replica (llm-d and NVIDIA Dynamo both ship such routers)</span></div>
+<p><a class="btn main" href="../#/learn/18">Try KV-aware routing in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>Router scoring weights: cache affinity against queue depth.</dd><dt>Watch this</dt><dd>Hit rate per replica and queue per replica on one chart. You need both.</dd><dt>Common mistake</dt><dd>Routing on cache alone. One popular prompt then melts one replica while others idle.</dd><dt>Practise</dt><dd>In the routing lab, create a hotspot, then fix it by changing one weight.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Router maintains a global radix-tree index of cached block hashes across workers and minimizes estimated cost: Cost(worker_j) = (1 - hit_ratio_j) × C_prefill + Queue_Tokens_j × C_load.</p>
+<div class="pn"><a class="btn" href="disaggregated-serving.html">Back: Disaggregated serving</a><a class="btn main" href="expert-parallelism.html">Next: Expert parallelism</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

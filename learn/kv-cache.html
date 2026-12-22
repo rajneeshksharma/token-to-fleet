@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV cache explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="A quick scratchpad where the AI saves its reading notes on earlier words in your chat, so it doesn’t have to re-read the whole conversation from scratch for every new word it types.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/kv-cache.html">
+<meta property="og:title" content="KV cache explained: LLM inference in plain words">
+<meta property="og:description" content="A quick scratchpad where the AI saves its reading notes on earlier words in your chat, so it doesn’t have to re-read the whole conversation from scratch for every new word it types.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/kv-cache.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 2: Medium</p><h1>KV cache</h1></div></div>
+<p class="lead">A quick scratchpad where the AI saves its reading notes on earlier words in your chat, so it doesn’t have to re-read the whole conversation from scratch for every new word it types.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Like jotting running subtotals on a notepad while adding a long receipt—when one new item is scanned, you just add it to your saved note instead of re-adding all 500 previous items.</p></div><div><h2>What the system does</h2><p>The KV (Key-Value) cache stores intermediate attention vectors for every past token in GPU memory so the model doesn’t recompute the entire conversation from scratch on every new token.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Each new token only computes its own key and value, instead of re-running the whole conversation through the model every step.</p></div><div><h2>You pay</h2><p>Eats massive amounts of GPU VRAM per active user and becomes the primary memory bottleneck at high concurrency or long contexts.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Per token at 16-bit: about 70 KB (DeepSeek-V3, MLA), 328 KB (Llama 70B, GQA), 2.6 MB if a 70B used full multi-head attention</span></div>
+<p><a class="btn main" href="../#/learn/7">Try KV cache in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--gpu-memory-utilization</code> sets the pool. <code>--kv-cache-dtype</code> sets bytes per number.</dd><dt>Watch this</dt><dd><code>vllm:kv_cache_usage_perc</code>. Sustained values above 0.9 mean requests are about to queue or be preempted.</dd><dt>Common mistake</dt><dd>Forgetting output tokens. A 1K prompt that writes 8K of reasoning holds 9K tokens of cache.</dd><dt>Practise</dt><dd>Compute KV per user for Llama 70B at 8K context by hand: 163,840 numbers × 2 bytes × 8,192.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">KV_bytes_per_token = 2 (K &amp; V) × n_layers × n_kv_heads × d_head × bytes_per_elem. Grouped-Query Attention (GQA) shrinks n_kv_heads (e.g. 8 vs 64 query heads), cutting KV VRAM by 8×.</p>
+<div class="pn"><a class="btn" href="batching.html">Back: Batching</a><a class="btn main" href="quantization.html">Next: Quantization</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

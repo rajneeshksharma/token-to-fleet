@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rajneeshksharma.github.io/token-to-fleet/sitemap.xml

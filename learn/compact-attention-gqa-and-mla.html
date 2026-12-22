@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compact attention (GQA and MLA) explained: LLM inference in plain words | Token to Fleet</title>
+<meta name="description" content="Newer models are built to take much shorter notes about your conversation, so the same memory holds many more chats.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/compact-attention-gqa-and-mla.html">
+<meta property="og:title" content="Compact attention (GQA and MLA) explained: LLM inference in plain words">
+<meta property="og:description" content="Newer models are built to take much shorter notes about your conversation, so the same memory holds many more chats.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/compact-attention-gqa-and-mla.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/playground.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 5: Engine tuner</p><h1>Compact attention (GQA and MLA)</h1></div></div>
+<p class="lead">Newer models are built to take much shorter notes about your conversation, so the same memory holds many more chats.</p>
+<div class="pair"><div><h2>Picture it</h2><p>Sixty-four reporters in a press conference. Each could keep a private notebook, groups of eight could share one, or everyone could rely on a single tight summary.</p></div><div><h2>What the system does</h2><p>Model designers shrink the KV cache inside the architecture. Grouped-query attention lets many query heads share one key/value head; multi-head latent attention stores one small compressed vector instead.</p></div></div>
+<div class="pair trade"><div><h2>You gain</h2><p>Cuts KV memory by 8× (GQA with 8 of 64 heads) or far more (MLA), so more users fit and long contexts become affordable.</p></div><div><h2>You pay</h2><p>It is fixed at training time. You choose it when you choose the model, and MLA needs extra maths to rebuild keys and values.</p></div></div>
+<div class="fact"><b>In numbers</b><span>Per token, 16-bit: DeepSeek-V3 with MLA ≈ 70 KB; Llama 70B with GQA ≈ 328 KB; Llama 405B with GQA ≈ 516 KB</span></div>
+<p><a class="btn main" href="../#/learn/23">Try Compact attention (GQA and MLA) in the interactive course</a></p>
+<section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>Model selection. There is no runtime flag that converts one into another.</dd><dt>Watch this</dt><dd>KV bytes per token from the model’s config file, before you size any hardware.</dd><dt>Common mistake</dt><dd>Comparing models only on parameter count. A larger model with MLA can hold more users per GB than a smaller one with GQA.</dd><dt>Practise</dt><dd>Open two model config files, read <code>num_key_value_heads</code> and <code>num_hidden_layers</code>, and compute KV per token for each.</dd></dl></section>
+<h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Bytes per token = 2·L·n_kv·d_head·bytes for GQA. For MLA it is L·(d_latent + d_rope)·bytes: 61 × (512 + 64) × 2 = 70,272. No head count appears, which is why the saving is so large.</p>
+<div class="pn"><a class="btn" href="chunked-prefill.html">Back: Chunked prefill</a><a class="btn main" href="attention-kernels.html">Next: Attention kernels</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>
