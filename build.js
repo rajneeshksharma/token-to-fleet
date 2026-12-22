@@ -12,7 +12,7 @@ function build() {
 }
 
 // Search engines cannot index the #/learn/7 addresses inside index.html, so every concept also gets a plain page of its own.
-const slug = c => c.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = c => (c.title || c[4]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function page(file, title, desc, body, esc) {
   return `<!DOCTYPE html>
 <html lang="en" data-theme="dark">
@@ -39,7 +39,7 @@ function page(file, title, desc, body, esc) {
 <link rel="stylesheet" href="../src/style.css">
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="./">All 40 ideas</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap">${body}</div></main>
 <footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
 </body>
@@ -47,7 +47,7 @@ function page(file, title, desc, body, esc) {
 `;
 }
 function pages() {
-  const { CONCEPTS, LEVELS, esc, md } = new Function(['data_concepts_core.js', 'data_concepts.js', 'ui.js'].map(src).join('\n') + ';return {CONCEPTS,LEVELS,esc,md}')();
+  const { CONCEPTS, LEVELS, TRIAGE, esc, md } = new Function(['data_concepts_core.js', 'data_concepts.js', 'data_quiz.js', 'ui.js'].map(src).join('\n') + ';return {CONCEPTS,LEVELS,TRIAGE,esc,md}')();
   const level = c => LEVELS[c.level - 1].name, file = c => `learn/${slug(c)}.html`, out = {};
   CONCEPTS.forEach((c, i) => {
     const p = CONCEPTS[i - 1], n = CONCEPTS[i + 1];
@@ -65,14 +65,28 @@ function pages() {
   });
   out['learn/index.html'] = page('learn/', 'LLM inference and serving concepts: 40 ideas in 8 levels', 'Forty ideas about serving large language models, from tokens and KV cache to batching, quantization, autoscaling and fleet design, each explained in plain words.', `<h1 class="page">LLM serving concepts</h1><p class="intro">Forty ideas in eight levels, each explained in plain words. Every page links to the interactive course, where you can break and fix a simulated server.</p>
 <div class="levels" style="margin-top:36px">${LEVELS.map(L => `<section><h2>Level ${L.n}: ${L.name}<small>${L.aim}</small></h2><ol>${CONCEPTS.filter(c => c.level === L.n).map(c => `<li><a href="${slug(c)}.html"><span>${c.id}</span>${esc(c.title)}</a></li>`).join('')}</ol></section>`).join('')}</div>`, esc);
-  out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'learn/', ...CONCEPTS.map(file), 'how-to-run.html'].map(u => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`;
+  const qfile = r => `questions/${slug(r)}.html`, plain = s => s.replace(/`/g, '');
+  TRIAGE.forEach((r, i) => {
+    const p = TRIAGE[i - 1], n = TRIAGE[i + 1];
+    out[qfile(r)] = page(qfile(r), r[4], `${plain(r[0])}. First fix: ${plain(r[2])}. How to confirm the cause, and the LLM serving ideas behind the fix.`, `<article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving problems</a></p><h1>${esc(r[4])}</h1></div></div>
+<p class="lead">What people notice: ${esc(r[0].toLowerCase())}.</p>
+<section class="master"><h2>Find the cause before you change anything</h2><dl><dt>Confirm it</dt><dd>${md(r[1])}</dd><dt>First fix</dt><dd>${md(r[2])}</dd></dl></section>
+<h2>The ideas behind the fix</h2>
+${r[3].map(id => CONCEPTS[id - 1]).map(c => `<section class="master"><h2><a href="../${file(c)}">${esc(c.title)}</a></h2><p class="muted">${esc(c.easyMeaning)}</p><dl><dt>Turn this</dt><dd>${md(c.knob)}</dd><dt>Watch this</dt><dd>${md(c.watch)}</dd><dt>Common mistake</dt><dd>${md(c.mistake)}</dd></dl></section>`).join('\n')}
+<p class="row"><a class="btn main" href="../#/play">Practise on the simulated server</a><a class="btn" href="../#/guide">Open the full field guide</a></p>
+<div class="pn">${p ? `<a class="btn" href="${slug(p)}.html">Back</a>` : '<span></span>'}${n ? `<a class="btn main" href="${slug(n)}.html">Next: ${esc(n[4])}</a>` : '<a class="btn main" href="./">All common problems</a>'}</div>
+</article>`, esc);
+  });
+  out['questions/index.html'] = page('questions/', 'Common LLM serving problems and their first fix', 'Ten things that go wrong when you serve a large language model: slow first token, stuttering streams, out of memory, high cost, broken JSON. How to confirm each cause and what to fix first.', `<h1 class="page">Common LLM serving problems</h1><p class="intro">Ten things that go wrong on a real server. Each page says how to confirm the cause, what to fix first, and which ideas explain it.</p>
+<div class="lablist" style="margin-top:32px">${TRIAGE.map(r => `<a href="${slug(r)}.html"><h2>${esc(r[4])}</h2><p>${esc(r[0])}.</p><small>First fix: ${md(r[2])}</small></a>`).join('')}</div>`, esc);
+  out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'learn/', ...CONCEPTS.map(file), 'questions/', ...TRIAGE.map(qfile), 'how-to-run.html'].map(u => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`;
   out['robots.txt'] = `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`;
   return out;
 }
 if (require.main === module) {
   const out = { 'index.html': build(), ...pages() };
-  fs.mkdirSync(path.join(__dirname, 'learn'), { recursive: true });
-  for (const f in out) fs.writeFileSync(path.join(__dirname, f), out[f]);
+  for (const f in out) { fs.mkdirSync(path.dirname(path.join(__dirname, f)), { recursive: true }); fs.writeFileSync(path.join(__dirname, f), out[f]); }
   console.log(`index.html written, ${(out['index.html'].length / 1024).toFixed(0)} KB, plus ${Object.keys(out).length - 1} search files`);
 }
 module.exports = { build, pages, ORDER, SITE };

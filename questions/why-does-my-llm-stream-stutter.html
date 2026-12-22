@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why does my LLM stream stutter? | Token to Fleet</title>
+<meta name="description" content="Stream stutters now and then. First fix: Lower --max-num-batched-tokens, then split pools. How to confirm the cause, and the LLM serving ideas behind the fix.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/questions/why-does-my-llm-stream-stutter.html">
+<meta property="og:title" content="Why does my LLM stream stutter?">
+<meta property="og:description" content="Stream stutters now and then. First fix: Lower --max-num-batched-tokens, then split pools. How to confirm the cause, and the LLM serving ideas behind the fix.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/questions/why-does-my-llm-stream-stutter.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving problems</a></p><h1>Why does my LLM stream stutter?</h1></div></div>
+<p class="lead">What people notice: stream stutters now and then.</p>
+<section class="master"><h2>Find the cause before you change anything</h2><dl><dt>Confirm it</dt><dd>P99 gap far above P50 gap, at moments when long prompts arrive</dd><dt>First fix</dt><dd>Lower <code>--max-num-batched-tokens</code>, then split pools</dd></dl></section>
+<h2>The ideas behind the fix</h2>
+<section class="master"><h2><a href="../learn/chunked-prefill.html">Chunked prefill</a></h2><p class="muted">Instead of making everyone pause while the AI reads one huge document, the server reads it in slices and keeps typing to everyone else between slices.</p><dl><dt>Turn this</dt><dd><code>--max-num-batched-tokens</code> is the budget. <code>--long-prefill-token-threshold</code> caps how much one long prompt may take.</dd><dt>Watch this</dt><dd>P99 of <code>vllm:inter_token_latency_seconds</code> against P95 of <code>vllm:time_to_first_token_seconds</code>. They trade against each other.</dd><dt>Common mistake</dt><dd>Setting the budget once and forgetting it. The right value depends on your prompt lengths.</dd></dl></section>
+<section class="master"><h2><a href="../learn/disaggregated-serving.html">Disaggregated serving</a></h2><p class="muted">Using two separate teams of computers—one team only reads incoming questions, and another team only types out answers—so giant incoming documents never cause typing hiccups for active chats.</p><dl><dt>Turn this</dt><dd><code>--kv-transfer-config</code> on separate prefill and decode servers, usually driven by llm-d or Dynamo.</dd><dt>Watch this</dt><dd><code>vllm:nixl_xfer_time_seconds</code>, plus queue depth on each pool.</dd><dt>Common mistake</dt><dd>Splitting a small fleet. With two or three GPUs, chunked prefill gives most of the benefit for none of the complexity.</dd></dl></section>
+<section class="master"><h2><a href="../learn/inter-token-latency.html">Inter-token latency</a></h2><p class="muted">Once the AI starts replying, this is the tiny pause between each word appearing—basically how fast and smoothly the AI types.</p><dl><dt>Turn this</dt><dd>A smaller <code>--max-num-batched-tokens</code> protects it. So do lower precision and more GPUs per replica.</dd><dt>Watch this</dt><dd><code>vllm:inter_token_latency_seconds</code> at P99, not the mean.</dd><dt>Common mistake</dt><dd>Chasing 5 ms per token for chat. People read at roughly 4 to 8 tokens per second.</dd></dl></section>
+<p class="row"><a class="btn main" href="../#/play">Practise on the simulated server</a><a class="btn" href="../#/guide">Open the full field guide</a></p>
+<div class="pn"><a class="btn" href="why-is-my-llm-slow-to-start-answering.html">Back</a><a class="btn main" href="why-is-my-llm-generating-tokens-slowly.html">Next: Why is my LLM generating tokens slowly?</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common LLM serving problems and their first fix | Token to Fleet</title>
+<meta name="description" content="Ten things that go wrong when you serve a large language model: slow first token, stuttering streams, out of memory, high cost, broken JSON. How to confirm each cause and what to fix first.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/questions/">
+<meta property="og:title" content="Common LLM serving problems and their first fix">
+<meta property="og:description" content="Ten things that go wrong when you serve a large language model: slow first token, stuttering streams, out of memory, high cost, broken JSON. How to confirm each cause and what to fix first.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/questions/">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><h1 class="page">Common LLM serving problems</h1><p class="intro">Ten things that go wrong on a real server. Each page says how to confirm the cause, what to fix first, and which ideas explain it.</p>
+<div class="lablist" style="margin-top:32px"><a href="why-is-my-llm-slow-to-start-answering.html"><h2>Why is my LLM slow to start answering?</h2><p>First word is slow, stream is fine.</p><small>First fix: Prefix caching, then batch limits, then replicas</small></a><a href="why-does-my-llm-stream-stutter.html"><h2>Why does my LLM stream stutter?</h2><p>Stream stutters now and then.</p><small>First fix: Lower <code>--max-num-batched-tokens</code>, then split pools</small></a><a href="why-is-my-llm-generating-tokens-slowly.html"><h2>Why is my LLM generating tokens slowly?</h2><p>Stream is slow for everybody.</p><small>First fix: Lower precision, smaller batch limit, more GPUs per replica</small></a><a href="why-do-llm-answers-pause-halfway.html"><h2>Why do LLM answers pause halfway?</h2><p>Answers pause halfway.</p><small>First fix: Fewer sequences, 8-bit cache, more memory</small></a><a href="why-does-my-llm-server-run-out-of-gpu-memory-at-startup.html"><h2>Why does my LLM server run out of GPU memory at startup?</h2><p>Out of memory at startup.</p><small>First fix: Lower precision or more tensor-parallel GPUs</small></a><a href="why-are-users-unhappy-when-llm-throughput-looks-great.html"><h2>Why are users unhappy when LLM throughput looks great?</h2><p>Throughput great, users unhappy.</p><small>First fix: Lower batch limit, cap the queue</small></a><a href="why-is-one-llm-replica-overloaded-while-the-others-sit-idle.html"><h2>Why is one LLM replica overloaded while the others sit idle?</h2><p>One replica melts, others idle.</p><small>First fix: Raise queue weight in the router, replicate the prefix</small></a><a href="how-do-i-lower-my-llm-cost-per-token.html"><h2>How do I lower my LLM cost per token?</h2><p>Cost per token too high.</p><small>First fix: Scale down at night, raise goodput, then negotiate price</small></a><a href="why-is-my-llm-slower-in-production-than-in-benchmarks.html"><h2>Why is my LLM slower in production than in benchmarks?</h2><p>Benchmarks good, production bad.</p><small>First fix: Open-loop test with sampled production lengths</small></a><a href="why-does-my-llm-sometimes-return-broken-json.html"><h2>Why does my LLM sometimes return broken JSON?</h2><p>JSON sometimes breaks.</p><small>First fix: Constrained decoding plus schema text in the prompt</small></a></div></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

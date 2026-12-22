@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why is one LLM replica overloaded while the others sit idle? | Token to Fleet</title>
+<meta name="description" content="One replica melts, others idle. First fix: Raise queue weight in the router, replicate the prefix. How to confirm the cause, and the LLM serving ideas behind the fix.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/questions/why-is-one-llm-replica-overloaded-while-the-others-sit-idle.html">
+<meta property="og:title" content="Why is one LLM replica overloaded while the others sit idle?">
+<meta property="og:description" content="One replica melts, others idle. First fix: Raise queue weight in the router, replicate the prefix. How to confirm the cause, and the LLM serving ideas behind the fix.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/questions/why-is-one-llm-replica-overloaded-while-the-others-sit-idle.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving problems</a></p><h1>Why is one LLM replica overloaded while the others sit idle?</h1></div></div>
+<p class="lead">What people notice: one replica melts, others idle.</p>
+<section class="master"><h2>Find the cause before you change anything</h2><dl><dt>Confirm it</dt><dd>Queue per replica is uneven, one hot prefix</dd><dt>First fix</dt><dd>Raise queue weight in the router, replicate the prefix</dd></dl></section>
+<h2>The ideas behind the fix</h2>
+<section class="master"><h2><a href="../learn/kv-aware-routing.html">KV-aware routing</a></h2><p class="muted">A smart traffic director that sends your message to whichever server computer already remembers the earlier part of your chat or document, avoiding repeat reading work.</p><dl><dt>Turn this</dt><dd>Router scoring weights: cache affinity against queue depth.</dd><dt>Watch this</dt><dd>Hit rate per replica and queue per replica on one chart. You need both.</dd><dt>Common mistake</dt><dd>Routing on cache alone. One popular prompt then melts one replica while others idle.</dd></dl></section>
+<section class="master"><h2><a href="../learn/prefix-caching.html">Prefix caching</a></h2><p class="muted">When many questions start with the exact same instructions or background document, the AI reads and saves that shared beginning once so it can skip re-reading it next time.</p><dl><dt>Turn this</dt><dd><code>--enable-prefix-caching</code>. Then order prompts: fixed text first, changing text last.</dd><dt>Watch this</dt><dd><code>vllm:prefix_cache_hits</code> divided by <code>vllm:prefix_cache_queries</code>.</dd><dt>Common mistake</dt><dd>A timestamp, user name or random ID on line one. Everything after it misses.</dd></dl></section>
+<p class="row"><a class="btn main" href="../#/play">Practise on the simulated server</a><a class="btn" href="../#/guide">Open the full field guide</a></p>
+<div class="pn"><a class="btn" href="why-are-users-unhappy-when-llm-throughput-looks-great.html">Back</a><a class="btn main" href="how-do-i-lower-my-llm-cost-per-token.html">Next: How do I lower my LLM cost per token?</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

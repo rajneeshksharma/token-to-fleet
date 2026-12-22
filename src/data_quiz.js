@@ -217,17 +217,18 @@ take:'The shelf is full. Write smaller notes.',ex:'Name the limit first: here it
 ['Speed up the network that carries the cache between them','The delay is before the cache exists.']],
 take:'Too many typists, not enough readers.',ex:'The right split depends on prompt length, answer length and hit rate, so it drifts. Watch queue depth per pool.'},
 ];
+// symptom, how to confirm, first fix, concepts to read, the question people type into a search engine
 const TRIAGE = [
-['First word is slow, stream is fine','`request_queue_time` high → capacity. Low → prompt is long.','Prefix caching, then batch limits, then replicas',[9,13,12]],
-['Stream stutters now and then','P99 gap far above P50 gap, at moments when long prompts arrive','Lower `--max-num-batched-tokens`, then split pools',[22,17,10]],
-['Stream is slow for everybody','Steps are long. Compare batch size with the roofline corner','Lower precision, smaller batch limit, more GPUs per replica',[10,21,8]],
-['Answers pause halfway','`num_preemptions` rising, `kv_cache_usage_perc` near 1','Fewer sequences, 8-bit cache, more memory',[14,7]],
-['Out of memory at startup','Weights plus reserve exceed GPU memory','Lower precision or more tensor-parallel GPUs',[2,8,15]],
-['Throughput great, users unhappy','Goodput far below throughput','Lower batch limit, cap the queue',[20,28]],
-['One replica melts, others idle','Queue per replica is uneven, one hot prefix','Raise queue weight in the router, replicate the prefix',[18,13]],
-['Cost per token too high','Average utilization over the week','Scale down at night, raise goodput, then negotiate price',[30,29]],
-['Benchmarks good, production bad','Was the test closed-loop? Were lengths realistic?','Open-loop test with sampled production lengths',[27,26]],
-['JSON sometimes breaks','Is a schema enforced, or only requested in the prompt?','Constrained decoding plus schema text in the prompt',[31]],
+['First word is slow, stream is fine','`request_queue_time` high → capacity. Low → prompt is long.','Prefix caching, then batch limits, then replicas',[9,13,12],'Why is my LLM slow to start answering?'],
+['Stream stutters now and then','P99 gap far above P50 gap, at moments when long prompts arrive','Lower `--max-num-batched-tokens`, then split pools',[22,17,10],'Why does my LLM stream stutter?'],
+['Stream is slow for everybody','Steps are long. Compare batch size with the roofline corner','Lower precision, smaller batch limit, more GPUs per replica',[10,21,8],'Why is my LLM generating tokens slowly?'],
+['Answers pause halfway','`num_preemptions` rising, `kv_cache_usage_perc` near 1','Fewer sequences, 8-bit cache, more memory',[14,7],'Why do LLM answers pause halfway?'],
+['Out of memory at startup','Weights plus reserve exceed GPU memory','Lower precision or more tensor-parallel GPUs',[2,8,15],'Why does my LLM server run out of GPU memory at startup?'],
+['Throughput great, users unhappy','Goodput far below throughput','Lower batch limit, cap the queue',[20,28],'Why are users unhappy when LLM throughput looks great?'],
+['One replica melts, others idle','Queue per replica is uneven, one hot prefix','Raise queue weight in the router, replicate the prefix',[18,13],'Why is one LLM replica overloaded while the others sit idle?'],
+['Cost per token too high','Average utilization over the week','Scale down at night, raise goodput, then negotiate price',[30,29],'How do I lower my LLM cost per token?'],
+['Benchmarks good, production bad','Was the test closed-loop? Were lengths realistic?','Open-loop test with sampled production lengths',[27,26],'Why is my LLM slower in production than in benchmarks?'],
+['JSON sometimes breaks','Is a schema enforced, or only requested in the prompt?','Constrained decoding plus schema text in the prompt',[31],'Why does my LLM sometimes return broken JSON?'],
 ];
 const NUMBERS = [
 ['English text','1 token ≈ 0.75 words ≈ 4 characters'],

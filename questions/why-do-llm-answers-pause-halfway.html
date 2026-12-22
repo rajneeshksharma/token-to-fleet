@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why do LLM answers pause halfway? | Token to Fleet</title>
+<meta name="description" content="Answers pause halfway. First fix: Fewer sequences, 8-bit cache, more memory. How to confirm the cause, and the LLM serving ideas behind the fix.">
+<meta name="author" content="Rajneesh Sharma">
+<link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/questions/why-do-llm-answers-pause-halfway.html">
+<meta property="og:title" content="Why do LLM answers pause halfway?">
+<meta property="og:description" content="Answers pause halfway. First fix: Fewer sequences, 8-bit cache, more memory. How to confirm the cause, and the LLM serving ideas behind the fix.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/questions/why-do-llm-answers-pause-halfway.html">
+<meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;font-display:swap;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="../src/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<main><div class="wrap"><article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving problems</a></p><h1>Why do LLM answers pause halfway?</h1></div></div>
+<p class="lead">What people notice: answers pause halfway.</p>
+<section class="master"><h2>Find the cause before you change anything</h2><dl><dt>Confirm it</dt><dd><code>num_preemptions</code> rising, <code>kv_cache_usage_perc</code> near 1</dd><dt>First fix</dt><dd>Fewer sequences, 8-bit cache, more memory</dd></dl></section>
+<h2>The ideas behind the fix</h2>
+<section class="master"><h2><a href="../learn/paged-attention.html">Paged attention</a></h2><p class="muted">Instead of reserving a giant empty block of memory for every user upfront &quot;just in case,&quot; the server hands out small neat chunks of memory only as a conversation actually grows.</p><dl><dt>Turn this</dt><dd>Built in. <code>--max-num-seqs</code> and memory utilization decide how full the block pool gets.</dd><dt>Watch this</dt><dd><code>vllm:num_preemptions</code>. Any steady rise means blocks ran out mid-answer.</dd><dt>Common mistake</dt><dd>Reading “under 4% waste” as “memory solved”. Paging removes waste, not demand.</dd></dl></section>
+<section class="master"><h2><a href="../learn/kv-cache.html">KV cache</a></h2><p class="muted">A quick scratchpad where the AI saves its reading notes on earlier words in your chat, so it doesn’t have to re-read the whole conversation from scratch for every new word it types.</p><dl><dt>Turn this</dt><dd><code>--gpu-memory-utilization</code> sets the pool. <code>--kv-cache-dtype</code> sets bytes per number.</dd><dt>Watch this</dt><dd><code>vllm:kv_cache_usage_perc</code>. Sustained values above 0.9 mean requests are about to queue or be preempted.</dd><dt>Common mistake</dt><dd>Forgetting output tokens. A 1K prompt that writes 8K of reasoning holds 9K tokens of cache.</dd></dl></section>
+<p class="row"><a class="btn main" href="../#/play">Practise on the simulated server</a><a class="btn" href="../#/guide">Open the full field guide</a></p>
+<div class="pn"><a class="btn" href="why-is-my-llm-generating-tokens-slowly.html">Back</a><a class="btn main" href="why-does-my-llm-server-run-out-of-gpu-memory-at-startup.html">Next: Why does my LLM server run out of GPU memory at startup?</a></div>
+</article></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+</body>
+</html>

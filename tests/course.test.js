@@ -54,3 +54,17 @@ test('the course page describes itself to search engines', () => {
   assert.ok(html.includes(`<link rel="canonical" href="${SITE}">`));
   assert.strictEqual(JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@type'], 'Course');
 });
+test('every field guide symptom has a question page', () => {
+  const { pages, SITE } = require('../build.js'), out = pages();
+  const { TRIAGE } = new Function(read('data_quiz.js') + ';return {TRIAGE}')();
+  const qs = Object.keys(out).filter(f => /^questions\/.+\.html$/.test(f) && f !== 'questions/index.html');
+  assert.strictEqual(qs.length, TRIAGE.length, 'one page per symptom, no slug clashes');
+  TRIAGE.forEach(r => assert.match(r[4], /^(Why|How) .+\?$/, r[0]));
+  qs.forEach(f => {
+    assert.ok(out[f].includes(`<link rel="canonical" href="${SITE}${f}">`), f);
+    assert.ok(out['sitemap.xml'].includes(`<loc>${SITE}${f}</loc>`), f);
+    assert.ok(out['questions/index.html'].includes(`href="${f.slice(10)}"`), f);
+    assert.match(out[f], /<meta name="description" content="[^"<>`]{50,260}">/, f);
+    assert.match(out[f], /href="\.\.\/learn\/[a-z0-9-]+\.html"/, f);
+  });
+});
