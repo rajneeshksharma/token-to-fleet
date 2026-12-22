@@ -6,7 +6,7 @@ Made by **Rajneesh Sharma**.
 
 **Live site: https://rajneeshksharma.github.io/token-to-fleet/**
 
-[Read all 40 LLM inference concepts as plain pages](https://rajneeshksharma.github.io/token-to-fleet/learn/) · [How to run it yourself](https://rajneeshksharma.github.io/token-to-fleet/how-to-run.html)
+[Read all 40 LLM inference concepts as plain pages](https://rajneeshksharma.github.io/token-to-fleet/learn/) · [Common LLM serving problems and their first fix](https://rajneeshksharma.github.io/token-to-fleet/questions/) · [How to run it yourself](https://rajneeshksharma.github.io/token-to-fleet/how-to-run.html)
 
 [![The first page: a simulated server before and after two fixes](docs/first-page.png)](https://rajneeshksharma.github.io/token-to-fleet/)
 
@@ -26,7 +26,7 @@ So this is a practice ground in a browser tab. In the first example, two setting
 | **Labs** | 12 experiments with goals that tick themselves |
 | **Playground** | A simulated service. Change the model, GPUs and engine settings, or solve 6 incidents under a budget |
 | **Recall** | 36 production scenarios, spaced flashcards and number drills |
-| **Field guide** | Symptom-to-fix table, 8-week plan, key numbers, formulas and sources |
+| **Field guide** | Symptom-to-fix table, 8-week plan, key numbers, formulas and sources. Every symptom also has [a page of its own](https://rajneeshksharma.github.io/token-to-fleet/questions/), such as [Why is my LLM slow to start answering?](https://rajneeshksharma.github.io/token-to-fleet/questions/why-is-my-llm-slow-to-start-answering.html) |
 
 ![The serving playground](docs/playground.png)
 
@@ -63,17 +63,17 @@ More options are on the [how to run it](https://rajneeshksharma.github.io/token-
 
 ## Change it
 
-Edit the files in `src/`, not `index.html` or `learn/`. Both are rebuilt from `src/`. You need Node.js 20 or newer and no packages.
+Edit the files in `src/`, not `index.html`, `learn/` or `questions/`. All three are rebuilt from `src/`. You need Node.js 20 or newer and no packages.
 
 ```bash
-node build.js   # rebuild index.html, learn/, sitemap.xml and robots.txt
+node build.js   # rebuild index.html, learn/, questions/, sitemap.xml and robots.txt
 npm test        # check the content and the simulator
 ```
 
 | File | Holds |
 |---|---|
 | `src/data_concepts_core.js`, `src/data_concepts.js` | The 40 ideas |
-| `src/data_quiz.js` | Scenarios, field guide tables and sources |
+| `src/data_quiz.js` | Scenarios, field guide tables and sources. Each symptom row ends with the question that titles its page in `questions/` |
 | `src/engine.js` | The serving simulator |
 | `src/labs.js`, `src/play.js`, `src/recall.js` | Labs, playground and recall |
 | `src/home.js`, `src/app.js` | First page, navigation and saved progress |
