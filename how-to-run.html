@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to run Token to Fleet</title>
+<meta name="author" content="Rajneesh Sharma">
+<style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;src:url(src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;src:url(src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;src:url(src/fonts/red-hat-mono.woff2) format("woff2")}
+</style>
+<link rel="stylesheet" href="src/style.css">
+<style>.fg li{margin:7px 0;color:var(--ink2)} .fg pre{margin:12px 0 0} .fg h2+p+ol,.fg h2+ol{margin-top:0} .fg a{color:var(--ink)}</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="index.html">Open the course</a></div></div></header>
+<main><div class="wrap"><div class="fg">
+<h1 class="page">How to run it</h1>
+<p class="intro">The whole course is one file, <code>index.html</code>. Any modern browser can open it. Pick the way that suits you.</p>
+
+<h2>On your computer, without installing anything</h2>
+<ol><li>On the GitHub page, press <b>Code</b>, then <b>Download ZIP</b>.</li><li>Unpack the ZIP file.</li><li>Double-click <code>index.html</code>.</li></ol>
+<p>It works without an internet connection. Only the links to outside sources need one.</p>
+
+<h2>As a local website</h2>
+<p>Useful while you are changing the code. Run one of these inside the project folder.</p>
+<pre>python3 -m http.server 8000
+# or
+npx serve .</pre>
+<p style="margin-top:12px">With the first command, open <code>http://localhost:8000</code>.</p>
+
+<h2>On GitHub Pages, for everyone</h2>
+<ol><li>Put these files in a public GitHub repository, on the <code>main</code> branch.</li><li>Open <b>Settings</b>, then <b>Pages</b>.</li><li>Under <b>Source</b>, choose <b>Deploy from a branch</b>.</li><li>Choose <code>main</code> and <code>/ (root)</code>, then press <b>Save</b>.</li><li>Wait a minute or two. The address appears at the top of the same page.</li></ol>
+<p>The address looks like <code>https://YOUR-USERNAME.github.io/token-to-fleet/</code>. A private repository needs a paid GitHub plan for this.</p>
+
+<h2>Change something</h2>
+<p>Edit the files in <code>src/</code>, never <code>index.html</code>, because it is rebuilt from them. You need Node.js 20 or newer and no packages.</p>
+<pre>node build.js   # rebuild index.html
+npm test        # check the content and the simulator</pre>
+
+<h2>Keep or move your progress</h2>
+<p>Progress is saved in the browser, separately for each address. To move it, open <b>Recall</b>, then <b>What you know</b>, and use <b>Save a copy</b>. On the other device or address, use <b>Load a copy</b>.</p>
+</div></div></main>
+<footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span></div></footer>
+</body>
+</html>

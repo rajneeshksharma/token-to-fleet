@@ -1,0 +1,38 @@
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
+const { build } = require('../build.js');
+const { simulate, DEFAULT_CFG } = require('../src/engine.js');
+const read = f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8');
+const { CONCEPTS, QUIZ } = new Function(read('data_concepts_core.js') + read('data_concepts.js') + read('data_quiz.js') + ';return {CONCEPTS,QUIZ}')();
+
+test('index.html matches the source files', () => {
+  assert.strictEqual(fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'), build(), 'Run "node build.js" and commit index.html');
+});
+test('40 complete concepts, five per level', () => {
+  assert.strictEqual(CONCEPTS.length, 40);
+  CONCEPTS.forEach((c, i) => {
+    assert.strictEqual(c.id, i + 1);
+    assert.strictEqual(c.level, Math.floor(i / 5) + 1);
+    for (const k of ['title', 'easyMeaning', 'meaning', 'analogy', 'improves', 'getsWorse', 'unit', 'mathInternals', 'knob', 'watch', 'mistake', 'practice']) assert.ok(c[k], `${c.title}: ${k}`);
+  });
+});
+test('every scenario has four explained options and every concept has a scenario', () => {
+  QUIZ.forEach(q => { assert.strictEqual(q.a.length, 4); q.a.forEach(a => assert.ok(a[0] && a[1])); });
+  const covered = new Set(QUIZ.flatMap(q => q.c));
+  CONCEPTS.forEach(c => assert.ok(covered.has(c.id), c.title));
+});
+test('the correct answer is not given away by its length', () => {
+  const longest = QUIZ.filter(q => q.a[0][0].length > Math.max(...q.a.slice(1).map(a => a[0].length))).length;
+  assert.ok(longest < QUIZ.length / 3, `${longest} of ${QUIZ.length}`);
+});
+test('the simulator behaves like a server', () => {
+  const run = o => simulate({ ...DEFAULT_CFG, ...o });
+  assert.ok(run({ rate: 40 }).good < run({ rate: 4 }).good, 'overload hurts');
+  assert.ok(run({ prec: 'fp16' }).tpot50 > run({ prec: 'fp8' }).tpot50, 'heavier weights stream slower');
+  assert.ok(run({ prompt: 6144, rate: 2, chunked: false }).gap99 > run({ prompt: 6144, rate: 2 }).gap99, 'chunking shortens pauses');
+  assert.ok(run({ tp: 1, prec: 'fp16' }).oom, '70B at FP16 does not fit one H100');
+});
+test('the first-page demonstration tells the truth', () => {
+  const run = o => simulate({ ...DEFAULT_CFG, prompt: 12288, out: 256, rate: 2, share: 70, tp: 4, maxSeqs: 64, sla: 3, ...o });
+  const before = run({ cache: false, prec: 'fp16' }), after = run({ cache: true, prec: 'fp8' });
+  assert.ok(before.good < 0.05 && Math.round(before.ttft50) >= 45 && after.good > 0.95 && after.ttft50 < 0.25 && after.costM < before.costM * 0.55);
+});
