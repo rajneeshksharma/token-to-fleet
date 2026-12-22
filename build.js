@@ -27,7 +27,9 @@ function page(file, title, desc, body, esc) {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="${SITE}${file}">
-<meta property="og:image" content="${SITE}docs/playground.png">
+<meta property="og:image" content="${SITE}docs/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:"Red Hat Text";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
