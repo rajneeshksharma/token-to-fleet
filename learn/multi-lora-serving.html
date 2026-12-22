@@ -32,6 +32,12 @@
 <div class="fact"><b>In numbers</b><span>An adapter is typically 0.1–2% of the base model’s size</span></div>
 <p><a class="btn main" href="../#/learn/32">Try Multi-LoRA serving in the interactive course</a></p>
 <section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--enable-lora</code>, <code>--max-loras</code> (default 1) for how many share a batch, <code>--max-lora-rank</code>, and <code>--max-cpu-loras</code> for the warm set.</dd><dt>Watch this</dt><dd><code>vllm:lora_requests_info</code>, and first-token time for rarely used adapters.</dd><dt>Common mistake</dt><dd>Leaving <code>--max-loras</code> at 1. Requests for different adapters then take turns instead of sharing a batch.</dd><dt>Practise</dt><dd>List the adapters you would need for 40 customers. Decide how many stay on the GPU, in CPU memory, and on disk.</dd></dl></section>
+<section class="master real"><h2>On a real vLLM server</h2><pre>vllm serve meta-llama/Llama-3.3-70B-Instruct \
+  --enable-lora \
+  --max-loras 4 \
+  --max-cpu-loras 16 \
+  --max-lora-rank 32 \
+  --lora-modules support=/adapters/support</pre><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">LoRA (Hu et al.)</a>: Low-rank adapters</li><li><a href="https://arxiv.org/abs/2311.03285" target="_blank" rel="noopener">S-LoRA (Sheng et al.)</a>: Serving thousands of adapters on one base model</li></ul></section>
 <h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Each adapted layer computes W·x + B·(A·x), with A of shape r×d and B of shape d×r. For rank r = 16 and d = 8,192, that is 262K extra numbers beside a 67M-number matrix. The batch groups rows by adapter so the base multiply is still shared.</p>
 <div class="pn"><a class="btn" href="structured-outputs.html">Back: Structured outputs</a><a class="btn main" href="agent-and-reasoning-traffic.html">Next: Agent and reasoning traffic</a></div>
 </article></div></main>

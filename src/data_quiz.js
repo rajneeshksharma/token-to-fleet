@@ -262,6 +262,7 @@ const PLAN = [
 ['Week 7','Level 8','Re-solve every incident at lower cost.','Write a two-page design for a service you know, with one number behind each choice.'],
 ['Week 8','Review','Flashcards due each day, mixed scenarios only.','Teach one level to a colleague.'],
 ];
+// Lessons refer to these rows by position (REAL in data_concepts.js), so add new rows at the end.
 const SOURCES = [
 ['vLLM: optimization and tuning','https://docs.vllm.ai/en/latest/configuration/optimization/','Preemption, chunked prefill, token budget advice'],
 ['vLLM: engine arguments','https://docs.vllm.ai/en/latest/configuration/engine_args/','Names and defaults of engine flags'],
@@ -275,4 +276,19 @@ const SOURCES = [
 ['InferenceX chip specifications','https://inferencex.semianalysis.com/gpu-specs','Memory, bandwidth and TFLOPS per GPU'],
 ['GPU rental market trends, December 2026','https://www.thundercompute.com/blog/ai-gpu-rental-market-trends','Source of the default prices'],
 ['Effective learning techniques (Dunlosky et al.)','https://scholars.duke.edu/publication/954654','Why this course uses self-testing and spacing'],
+['PagedAttention, the vLLM paper (Kwon et al.)','https://arxiv.org/abs/2309.06180','KV cache in blocks, and why it fits more users'],
+['Attention Is All You Need (Vaswani et al.)','https://arxiv.org/abs/1706.03762','The transformer, and where keys and values come from'],
+['GQA: grouped-query attention (Ainslie et al.)','https://arxiv.org/abs/2305.13245','Fewer key and value heads, smaller cache'],
+['Speculative decoding (Leviathan et al.)','https://arxiv.org/abs/2211.17192','Guess with a small model, check with the large one'],
+['EAGLE (Li et al.)','https://arxiv.org/abs/2401.15077','A draft head that reads the large model’s own features'],
+['DistServe (Zhong et al.)','https://arxiv.org/abs/2401.09670','Separate prefill and decode pools, sized for goodput'],
+['Sarathi-Serve (Agrawal et al.)','https://arxiv.org/abs/2403.02310','Chunked prefill and stall-free batching'],
+['LoRA (Hu et al.)','https://arxiv.org/abs/2106.09685','Low-rank adapters'],
+['S-LoRA (Sheng et al.)','https://arxiv.org/abs/2311.03285','Serving thousands of adapters on one base model'],
+['FlashAttention (Dao et al.)','https://arxiv.org/abs/2205.14135','Attention kernels that respect memory traffic'],
+['Subword units, BPE (Sennrich et al.)','https://arxiv.org/abs/1508.07909','How text becomes tokens'],
+['The Tail at Scale (Dean and Barroso)','https://research.google/pubs/the-tail-at-scale/','Why the slowest requests decide how a service feels'],
+['Orca (Yu et al.)','https://www.usenix.org/conference/osdi22/presentation/yu','Iteration-level scheduling, the origin of continuous batching'],
+['vLLM: serve command reference','https://docs.vllm.ai/en/latest/cli/serve/','Every flag of vllm serve, with defaults'],
+['vLLM: benchmark command','https://docs.vllm.ai/en/latest/benchmarking/cli/','vllm bench serve, request rate and concurrency'],
 ];

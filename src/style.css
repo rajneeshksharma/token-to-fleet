@@ -56,6 +56,7 @@ main{padding:36px 0 72px;min-height:70vh}
 .trade{border-top:1px solid var(--line);padding-top:22px} .fact{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin:26px 0;display:grid;grid-template-columns:130px 1fr;gap:20px} .fact b{font-family:var(--disp)}
 .master{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:26px 28px;margin:34px 0} .master h2{font-size:22px;margin-bottom:6px}
 .master dl{display:grid;grid-template-columns:150px 1fr;gap:0 24px;margin:14px 0 0} .master dt{font-weight:700;padding:12px 0;border-top:1px solid var(--line)} .master dd{margin:0;padding:12px 0;border-top:1px solid var(--line);color:var(--ink2)}
+.real pre{background:var(--bg);margin:14px 0 10px} .real h3{font-size:16px;margin:22px 0 6px} .real ul{margin:8px 0 0;padding-left:20px;color:var(--ink2)} .real li+li{margin-top:5px}
 details.deep{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:26px 0} details.deep summary{cursor:pointer;padding:14px 0;font-weight:700} details.deep div{padding:0 0 18px;color:var(--ink2);max-width:76ch}
 .sect{margin:42px 0 0} .sect>h2{font-size:24px;margin-bottom:14px}
 .pn{display:flex;justify-content:space-between;gap:14px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}

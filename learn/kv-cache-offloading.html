@@ -32,6 +32,10 @@
 <div class="fact"><b>In numbers</b><span>Rough usable speeds: CPU memory over PCIe 5 ≈ 50 GB/s; 400 Gb/s network ≈ 40 GB/s; one NVMe drive ≈ 7–12 GB/s</span></div>
 <p><a class="btn main" href="../#/learn/25">Try KV cache offloading in the interactive course</a></p>
 <section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--kv-offloading-size</code> in GiB, with <code>--kv-offloading-backend</code> set to <code>native</code> or <code>lmcache</code>.</dd><dt>Watch this</dt><dd><code>vllm:prompt_tokens_cached_by_source</code> shows which tier each hit came from.</dd><dt>Common mistake</dt><dd>Adding a slow disk tier for short prompts, where recomputing is quicker.</dd><dt>Practise</dt><dd>In the tiers lab, find the context length where one SSD starts beating recomputation.</dd></dl></section>
+<section class="master real"><h2>On a real vLLM server</h2><pre># Size is in GiB.
+vllm serve meta-llama/Llama-3.3-70B-Instruct \
+  --kv-offloading-size 64 \
+  --kv-offloading-backend native</pre><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://docs.vllm.ai/en/latest/cli/serve/" target="_blank" rel="noopener">vLLM: serve command reference</a>: Every flag of vllm serve, with defaults</li><li><a href="https://research.ibm.com/blog/distributed-inference" target="_blank" rel="noopener">IBM Research: distributed inference</a>: Six fleet-level techniques, explained simply</li></ul></section>
 <h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Offload wins when context·KV_bytes ÷ tier_bandwidth &lt; prefill_time(context). Prefill time also has a term in N², so the advantage grows with context length. Smaller KV per token (MLA, 8-bit cache) helps the tier side directly.</p>
 <div class="pn"><a class="btn" href="attention-kernels.html">Back: Attention kernels</a><a class="btn main" href="tail-latency.html">Next: Tail latency</a></div>
 </article></div></main>

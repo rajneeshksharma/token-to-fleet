@@ -198,5 +198,49 @@ const ASK = {
 36:'What is pipeline parallelism in LLM serving?', 37:'What are EAGLE and MTP built-in drafting?', 38:'What are FP8 and FP4 formats in LLM inference?', 39:'What is wide expert parallelism in LLM serving?', 40:'How do you design a whole LLM serving stack?',
 };
 const LAB_OF = {1:'tokens',2:'kv',3:'scheduler',4:'load',5:'tokens',6:'roofline',7:'kv',8:'kv',9:'scheduler',10:'scheduler',11:'scheduler',12:'scheduler',13:'paged',14:'paged',15:'parallel',16:'spec',17:'scheduler',18:'routing',19:'parallel',20:'load'};
+// Sources (rows of SOURCES in data_quiz.js) and a command to run for each idea. Flags and metric names were checked against the vLLM documentation on 22 December 2026.
+const M70='meta-llama/Llama-3.3-70B-Instruct', seen=m=>`curl -s localhost:8000/metrics | grep -E '${m}'`;
+const REAL = {
+1:{src:[22,2],cfg:seen('vllm:(prompt|generation)_tokens')},
+2:{src:[1,9],cfg:`vllm serve ${M70} \\\n  --dtype bfloat16`},
+3:{src:[2,7],cfg:seen('vllm:e2e_request_latency_seconds')},
+4:{src:[2,7],cfg:`vllm serve ${M70} \\\n  --max-num-seqs 256\n`+seen('vllm:generation_tokens')},
+5:{src:[25,13],cfg:`vllm serve ${M70} \\\n  --max-model-len 32768`},
+6:{src:[0,24],cfg:`vllm serve ${M70} \\\n  --max-num-seqs 128 \\\n  --max-num-batched-tokens 8192`},
+7:{src:[12,1],cfg:`vllm serve ${M70} \\\n  --gpu-memory-utilization 0.92 \\\n  --kv-cache-dtype fp8\n`+seen('vllm:kv_cache_usage_perc')},
+8:{src:[1,9],cfg:`# Serve a checkpoint that is already quantized. vLLM reads its quantization_config.\nvllm serve <your FP8 or 4-bit checkpoint>`},
+9:{src:[2,0],cfg:seen('vllm:(time_to_first_token|request_queue_time)_seconds')},
+10:{src:[2,18],cfg:`vllm serve ${M70} \\\n  --max-num-batched-tokens 2048\n`+seen('vllm:inter_token_latency_seconds')},
+11:{src:[24,12],cfg:`# Always on in vLLM. Watch requests join and leave the running batch.\n`+seen('vllm:num_requests_(running|waiting)')},
+12:{src:[17,2],cfg:seen('vllm:request_(prefill|decode)_time_seconds')},
+13:{src:[0,2],cfg:`vllm serve ${M70} \\\n  --enable-prefix-caching\n`+seen('vllm:prefix_cache_(hits|queries)')},
+14:{src:[12,0],cfg:`vllm serve ${M70} \\\n  --max-num-seqs 128\n`+seen('vllm:num_preemptions')},
+15:{src:[1,5],cfg:`vllm serve ${M70} \\\n  --tensor-parallel-size 4`},
+16:{src:[3,15],cfg:`vllm serve ${M70} \\\n  --speculative-config '{"method": "ngram", "num_speculative_tokens": 4, "prompt_lookup_min": 2, "prompt_lookup_max": 5}'`},
+17:{src:[17,4]},
+18:{src:[4,7]},
+19:{src:[5,6],cfg:`vllm serve deepseek-ai/DeepSeek-V3 \\\n  --data-parallel-size 8 \\\n  --enable-expert-parallel`},
+20:{src:[17,8]},
+21:{src:[9,2],cfg:`vllm serve ${M70} \\\n  --enable-mfu-metrics\n`+seen('vllm:estimated_')},
+22:{src:[18,0],cfg:`vllm serve ${M70} \\\n  --enable-chunked-prefill \\\n  --max-num-batched-tokens 2048 \\\n  --long-prefill-token-threshold 4096`},
+23:{src:[14,6]},
+24:{src:[21,13]},
+25:{src:[25,4],cfg:`# Size is in GiB.\nvllm serve ${M70} \\\n  --kv-offloading-size 64 \\\n  --kv-offloading-backend native`},
+26:{src:[23,2],cfg:`# The same metric as a P99 in Prometheus:\n# histogram_quantile(0.99, sum by (le) (rate(vllm:time_to_first_token_seconds_bucket[5m])))\n`+seen('vllm:(time_to_first_token|request_queue_time)_seconds')},
+27:{src:[26,8],cfg:`# A finite --request-rate sends requests as a Poisson process, which is an open-loop test.\nvllm bench serve \\\n  --backend vllm \\\n  --model ${M70} \\\n  --endpoint /v1/completions \\\n  --dataset-name sharegpt \\\n  --dataset-path <path to ShareGPT_V3_unfiltered_cleaned_split.json> \\\n  --num-prompts 1000 \\\n  --request-rate 4`},
+28:{src:[25,2],cfg:`# Requests beyond the queue limit get HTTP 503.\nvllm serve ${M70} \\\n  --scheduling-policy priority \\\n  --max-num-queued-reqs 200\n`+seen('vllm:num_requests_waiting')},
+29:{src:[25,4],cfg:`vllm serve ${M70} \\\n  --enable-sleep-mode\n`+seen('vllm:num_requests_waiting')},
+30:{src:[10,9]},
+31:{src:[25,7],cfg:`vllm serve ${M70} \\\n  --structured-outputs-config '{"backend": "auto"}'`},
+32:{src:[19,20],cfg:`vllm serve ${M70} \\\n  --enable-lora \\\n  --max-loras 4 \\\n  --max-cpu-loras 16 \\\n  --max-lora-rank 32 \\\n  --lora-modules support=/adapters/support`},
+33:{src:[2,0],cfg:`vllm serve ${M70} \\\n  --enable-prefix-caching \\\n  --kv-cache-metrics\n`+seen('vllm:kv_block_idle_before_evict_seconds')},
+34:{src:[25,7],cfg:`# The cache size is in GiB.\nvllm serve Qwen/Qwen2.5-VL-3B-Instruct \\\n  --limit-mm-per-prompt '{"image": 4}' \\\n  --mm-processor-cache-gb 8`},
+35:{src:[25,12],cfg:`vllm serve ${M70} \\\n  --max-model-len 131072 \\\n  --kv-cache-dtype fp8`},
+36:{src:[1,7],cfg:`vllm serve ${M70} \\\n  --pipeline-parallel-size 2 \\\n  --tensor-parallel-size 4`},
+37:{src:[3,16],cfg:`vllm serve ${M70} \\\n  --speculative-config '{"method": "eagle3", "num_speculative_tokens": 3, "model": "nvidia/Llama-3.3-70B-Instruct-Eagle3"}'`},
+38:{src:[9,6]},
+39:{src:[5,6],cfg:`vllm serve deepseek-ai/DeepSeek-V3 \\\n  --data-parallel-size 8 \\\n  --enable-expert-parallel \\\n  --enable-eplb`},
+40:{src:[4,7],cfg:`vllm serve ${M70} \\\n  --tensor-parallel-size 4 \\\n  --max-model-len 16384 \\\n  --max-num-seqs 128 \\\n  --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.92 \\\n  --enable-prefix-caching`},
+};
 const CONCEPTS = ORIG.map(c=>({...c,...(FIXES[c.id]||{}),lab:LAB_OF[c.id],m:MASTER[c.id]})).concat(NEW);
-CONCEPTS.forEach(c=>{ const [knob,watch,mistake,practice]=c.m; Object.assign(c,{knob,watch,mistake,practice,ask:ASK[c.id]}); });
+CONCEPTS.forEach(c=>{ const [knob,watch,mistake,practice]=c.m; Object.assign(c,{knob,watch,mistake,practice,ask:ASK[c.id]},REAL[c.id]); });

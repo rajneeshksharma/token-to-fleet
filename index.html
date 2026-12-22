@@ -78,6 +78,7 @@ main{padding:36px 0 72px;min-height:70vh}
 .trade{border-top:1px solid var(--line);padding-top:22px} .fact{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin:26px 0;display:grid;grid-template-columns:130px 1fr;gap:20px} .fact b{font-family:var(--disp)}
 .master{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:26px 28px;margin:34px 0} .master h2{font-size:22px;margin-bottom:6px}
 .master dl{display:grid;grid-template-columns:150px 1fr;gap:0 24px;margin:14px 0 0} .master dt{font-weight:700;padding:12px 0;border-top:1px solid var(--line)} .master dd{margin:0;padding:12px 0;border-top:1px solid var(--line);color:var(--ink2)}
+.real pre{background:var(--bg);margin:14px 0 10px} .real h3{font-size:16px;margin:22px 0 6px} .real ul{margin:8px 0 0;padding-left:20px;color:var(--ink2)} .real li+li{margin-top:5px}
 details.deep{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:26px 0} details.deep summary{cursor:pointer;padding:14px 0;font-weight:700} details.deep div{padding:0 0 18px;color:var(--ink2);max-width:76ch}
 .sect{margin:42px 0 0} .sect>h2{font-size:24px;margin-bottom:14px}
 .pn{display:flex;justify-content:space-between;gap:14px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}
@@ -654,8 +655,52 @@ const ASK = {
 36:'What is pipeline parallelism in LLM serving?', 37:'What are EAGLE and MTP built-in drafting?', 38:'What are FP8 and FP4 formats in LLM inference?', 39:'What is wide expert parallelism in LLM serving?', 40:'How do you design a whole LLM serving stack?',
 };
 const LAB_OF = {1:'tokens',2:'kv',3:'scheduler',4:'load',5:'tokens',6:'roofline',7:'kv',8:'kv',9:'scheduler',10:'scheduler',11:'scheduler',12:'scheduler',13:'paged',14:'paged',15:'parallel',16:'spec',17:'scheduler',18:'routing',19:'parallel',20:'load'};
+// Sources (rows of SOURCES in data_quiz.js) and a command to run for each idea. Flags and metric names were checked against the vLLM documentation on 22 December 2026.
+const M70='meta-llama/Llama-3.3-70B-Instruct', seen=m=>`curl -s localhost:8000/metrics | grep -E '${m}'`;
+const REAL = {
+1:{src:[22,2],cfg:seen('vllm:(prompt|generation)_tokens')},
+2:{src:[1,9],cfg:`vllm serve ${M70} \\\n  --dtype bfloat16`},
+3:{src:[2,7],cfg:seen('vllm:e2e_request_latency_seconds')},
+4:{src:[2,7],cfg:`vllm serve ${M70} \\\n  --max-num-seqs 256\n`+seen('vllm:generation_tokens')},
+5:{src:[25,13],cfg:`vllm serve ${M70} \\\n  --max-model-len 32768`},
+6:{src:[0,24],cfg:`vllm serve ${M70} \\\n  --max-num-seqs 128 \\\n  --max-num-batched-tokens 8192`},
+7:{src:[12,1],cfg:`vllm serve ${M70} \\\n  --gpu-memory-utilization 0.92 \\\n  --kv-cache-dtype fp8\n`+seen('vllm:kv_cache_usage_perc')},
+8:{src:[1,9],cfg:`# Serve a checkpoint that is already quantized. vLLM reads its quantization_config.\nvllm serve <your FP8 or 4-bit checkpoint>`},
+9:{src:[2,0],cfg:seen('vllm:(time_to_first_token|request_queue_time)_seconds')},
+10:{src:[2,18],cfg:`vllm serve ${M70} \\\n  --max-num-batched-tokens 2048\n`+seen('vllm:inter_token_latency_seconds')},
+11:{src:[24,12],cfg:`# Always on in vLLM. Watch requests join and leave the running batch.\n`+seen('vllm:num_requests_(running|waiting)')},
+12:{src:[17,2],cfg:seen('vllm:request_(prefill|decode)_time_seconds')},
+13:{src:[0,2],cfg:`vllm serve ${M70} \\\n  --enable-prefix-caching\n`+seen('vllm:prefix_cache_(hits|queries)')},
+14:{src:[12,0],cfg:`vllm serve ${M70} \\\n  --max-num-seqs 128\n`+seen('vllm:num_preemptions')},
+15:{src:[1,5],cfg:`vllm serve ${M70} \\\n  --tensor-parallel-size 4`},
+16:{src:[3,15],cfg:`vllm serve ${M70} \\\n  --speculative-config '{"method": "ngram", "num_speculative_tokens": 4, "prompt_lookup_min": 2, "prompt_lookup_max": 5}'`},
+17:{src:[17,4]},
+18:{src:[4,7]},
+19:{src:[5,6],cfg:`vllm serve deepseek-ai/DeepSeek-V3 \\\n  --data-parallel-size 8 \\\n  --enable-expert-parallel`},
+20:{src:[17,8]},
+21:{src:[9,2],cfg:`vllm serve ${M70} \\\n  --enable-mfu-metrics\n`+seen('vllm:estimated_')},
+22:{src:[18,0],cfg:`vllm serve ${M70} \\\n  --enable-chunked-prefill \\\n  --max-num-batched-tokens 2048 \\\n  --long-prefill-token-threshold 4096`},
+23:{src:[14,6]},
+24:{src:[21,13]},
+25:{src:[25,4],cfg:`# Size is in GiB.\nvllm serve ${M70} \\\n  --kv-offloading-size 64 \\\n  --kv-offloading-backend native`},
+26:{src:[23,2],cfg:`# The same metric as a P99 in Prometheus:\n# histogram_quantile(0.99, sum by (le) (rate(vllm:time_to_first_token_seconds_bucket[5m])))\n`+seen('vllm:(time_to_first_token|request_queue_time)_seconds')},
+27:{src:[26,8],cfg:`# A finite --request-rate sends requests as a Poisson process, which is an open-loop test.\nvllm bench serve \\\n  --backend vllm \\\n  --model ${M70} \\\n  --endpoint /v1/completions \\\n  --dataset-name sharegpt \\\n  --dataset-path <path to ShareGPT_V3_unfiltered_cleaned_split.json> \\\n  --num-prompts 1000 \\\n  --request-rate 4`},
+28:{src:[25,2],cfg:`# Requests beyond the queue limit get HTTP 503.\nvllm serve ${M70} \\\n  --scheduling-policy priority \\\n  --max-num-queued-reqs 200\n`+seen('vllm:num_requests_waiting')},
+29:{src:[25,4],cfg:`vllm serve ${M70} \\\n  --enable-sleep-mode\n`+seen('vllm:num_requests_waiting')},
+30:{src:[10,9]},
+31:{src:[25,7],cfg:`vllm serve ${M70} \\\n  --structured-outputs-config '{"backend": "auto"}'`},
+32:{src:[19,20],cfg:`vllm serve ${M70} \\\n  --enable-lora \\\n  --max-loras 4 \\\n  --max-cpu-loras 16 \\\n  --max-lora-rank 32 \\\n  --lora-modules support=/adapters/support`},
+33:{src:[2,0],cfg:`vllm serve ${M70} \\\n  --enable-prefix-caching \\\n  --kv-cache-metrics\n`+seen('vllm:kv_block_idle_before_evict_seconds')},
+34:{src:[25,7],cfg:`# The cache size is in GiB.\nvllm serve Qwen/Qwen2.5-VL-3B-Instruct \\\n  --limit-mm-per-prompt '{"image": 4}' \\\n  --mm-processor-cache-gb 8`},
+35:{src:[25,12],cfg:`vllm serve ${M70} \\\n  --max-model-len 131072 \\\n  --kv-cache-dtype fp8`},
+36:{src:[1,7],cfg:`vllm serve ${M70} \\\n  --pipeline-parallel-size 2 \\\n  --tensor-parallel-size 4`},
+37:{src:[3,16],cfg:`vllm serve ${M70} \\\n  --speculative-config '{"method": "eagle3", "num_speculative_tokens": 3, "model": "nvidia/Llama-3.3-70B-Instruct-Eagle3"}'`},
+38:{src:[9,6]},
+39:{src:[5,6],cfg:`vllm serve deepseek-ai/DeepSeek-V3 \\\n  --data-parallel-size 8 \\\n  --enable-expert-parallel \\\n  --enable-eplb`},
+40:{src:[4,7],cfg:`vllm serve ${M70} \\\n  --tensor-parallel-size 4 \\\n  --max-model-len 16384 \\\n  --max-num-seqs 128 \\\n  --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.92 \\\n  --enable-prefix-caching`},
+};
 const CONCEPTS = ORIG.map(c=>({...c,...(FIXES[c.id]||{}),lab:LAB_OF[c.id],m:MASTER[c.id]})).concat(NEW);
-CONCEPTS.forEach(c=>{ const [knob,watch,mistake,practice]=c.m; Object.assign(c,{knob,watch,mistake,practice,ask:ASK[c.id]}); });
+CONCEPTS.forEach(c=>{ const [knob,watch,mistake,practice]=c.m; Object.assign(c,{knob,watch,mistake,practice,ask:ASK[c.id]},REAL[c.id]); });
 
 // First option is always the correct one here; options are shuffled when shown.
 const QUIZ = [
@@ -921,6 +966,7 @@ const PLAN = [
 ['Week 7','Level 8','Re-solve every incident at lower cost.','Write a two-page design for a service you know, with one number behind each choice.'],
 ['Week 8','Review','Flashcards due each day, mixed scenarios only.','Teach one level to a colleague.'],
 ];
+// Lessons refer to these rows by position (REAL in data_concepts.js), so add new rows at the end.
 const SOURCES = [
 ['vLLM: optimization and tuning','https://docs.vllm.ai/en/latest/configuration/optimization/','Preemption, chunked prefill, token budget advice'],
 ['vLLM: engine arguments','https://docs.vllm.ai/en/latest/configuration/engine_args/','Names and defaults of engine flags'],
@@ -934,6 +980,21 @@ const SOURCES = [
 ['InferenceX chip specifications','https://inferencex.semianalysis.com/gpu-specs','Memory, bandwidth and TFLOPS per GPU'],
 ['GPU rental market trends, December 2026','https://www.thundercompute.com/blog/ai-gpu-rental-market-trends','Source of the default prices'],
 ['Effective learning techniques (Dunlosky et al.)','https://scholars.duke.edu/publication/954654','Why this course uses self-testing and spacing'],
+['PagedAttention, the vLLM paper (Kwon et al.)','https://arxiv.org/abs/2309.06180','KV cache in blocks, and why it fits more users'],
+['Attention Is All You Need (Vaswani et al.)','https://arxiv.org/abs/1706.03762','The transformer, and where keys and values come from'],
+['GQA: grouped-query attention (Ainslie et al.)','https://arxiv.org/abs/2305.13245','Fewer key and value heads, smaller cache'],
+['Speculative decoding (Leviathan et al.)','https://arxiv.org/abs/2211.17192','Guess with a small model, check with the large one'],
+['EAGLE (Li et al.)','https://arxiv.org/abs/2401.15077','A draft head that reads the large model’s own features'],
+['DistServe (Zhong et al.)','https://arxiv.org/abs/2401.09670','Separate prefill and decode pools, sized for goodput'],
+['Sarathi-Serve (Agrawal et al.)','https://arxiv.org/abs/2403.02310','Chunked prefill and stall-free batching'],
+['LoRA (Hu et al.)','https://arxiv.org/abs/2106.09685','Low-rank adapters'],
+['S-LoRA (Sheng et al.)','https://arxiv.org/abs/2311.03285','Serving thousands of adapters on one base model'],
+['FlashAttention (Dao et al.)','https://arxiv.org/abs/2205.14135','Attention kernels that respect memory traffic'],
+['Subword units, BPE (Sennrich et al.)','https://arxiv.org/abs/1508.07909','How text becomes tokens'],
+['The Tail at Scale (Dean and Barroso)','https://research.google/pubs/the-tail-at-scale/','Why the slowest requests decide how a service feels'],
+['Orca (Yu et al.)','https://www.usenix.org/conference/osdi22/presentation/yu','Iteration-level scheduling, the origin of continuous batching'],
+['vLLM: serve command reference','https://docs.vllm.ai/en/latest/cli/serve/','Every flag of vllm serve, with defaults'],
+['vLLM: benchmark command','https://docs.vllm.ai/en/latest/benchmarking/cli/','vllm bench serve, request rate and concurrency'],
 ];
 
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -972,6 +1033,7 @@ function controls(host,spec,v,cb,locked=[]){
     else $('input',el).oninput=e=>{ v[s.k]=s.type==='steps'?s.vals[+e.target.value]:+e.target.value; sync(); cb(s.k); }; }
   sync(); return {sync};
 }
+function realHTML(c){ return `<section class="master real"><h2>${c.cfg?'On a real vLLM server':'Sources'}</h2>${c.cfg?`<pre>${esc(c.cfg)}</pre><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3>`:'<p class="small muted">There is no single command to copy for this idea. The sources below show how it is done.</p>'}<ul>${c.src.map(i=>SOURCES[i]).map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>: ${esc(s[2])}</li>`).join('')}</ul></section>`; }
 const statsHTML=a=>`<div class="stats">${a.map(([l,b,s,c])=>`<div class="stat"><span>${l}</span><b class="${c||''}">${b}</b>${s?`<small>${s}</small>`:''}</div>`).join('')}</div>`;
 const legendHTML=a=>`<div class="legend">${a.map(([c,l])=>`<span><i class="${c}"></i>${l}</span>`).join('')}</div>`;
 function segBar(parts,total,label){ // parts: [class, value, name]
@@ -1684,6 +1746,7 @@ function viewConcept(host,id){ const c=CONCEPTS[id-1],m=()=>S.mastered.includes(
    <div class="fact"><b>In numbers</b><span>${c.unit}</span></div>
    ${l?`<section class="sect"><h2>See it happen</h2>${labHTML(l,'h2')}</section>`:''}
    <section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>${md(c.knob)}</dd><dt>Watch this</dt><dd>${md(c.watch)}</dd><dt>Common mistake</dt><dd>${md(c.mistake)}</dd><dt>Practise</dt><dd>${md(c.practice)}</dd></dl><div class="row" style="margin-top:18px"><button class="btn sm" id="tp">Copy a tutor prompt</button><span class="small muted">Paste it into any AI assistant to be coached on this concept.</span></div></section>
+   ${realHTML(c)}
    <details class="deep"><summary>The mathematics and internals</summary><div>${md(c.mathInternals)}</div></details>
    <section class="sect"><h2>Check yourself</h2><p class="muted small" style="margin-bottom:14px">A correct answer with “I am sure” marks this idea as mastered. You can also mark it yourself at the top of the page.</p><div id="cq"></div></section>
    <div class="pn">${p?`<a class="btn" href="#/learn/${p.id}">Back: ${p.title}</a>`:'<span></span>'}${n?`<a class="btn main" href="#/learn/${n.id}">Next: ${n.title}</a>`:'<a class="btn main" href="#/play">Finish in the playground</a>'}</div></article></div>`;

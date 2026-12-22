@@ -32,6 +32,13 @@
 <div class="fact"><b>In numbers</b><span>Usual order of return: prefix caching → precision → batch limits → replicas and routing → speculation → disaggregation → wide-EP</span></div>
 <p><a class="btn main" href="../#/learn/40">Try Designing the whole stack in the interactive course</a></p>
 <section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>Your own checklist. Write the target first and refuse to discuss tools before it exists.</dd><dt>Watch this</dt><dd>Goodput per dollar for the whole service, week over week.</dd><dt>Common mistake</dt><dd>Starting from the most advanced technique because it is interesting. Start from the traffic.</dd><dt>Practise</dt><dd>Take the six incidents in the playground. For each, write the smallest change that works and one tempting change you rejected.</dd></dl></section>
+<section class="master real"><h2>On a real vLLM server</h2><pre>vllm serve meta-llama/Llama-3.3-70B-Instruct \
+  --tensor-parallel-size 4 \
+  --max-model-len 16384 \
+  --max-num-seqs 128 \
+  --max-num-batched-tokens 4096 \
+  --gpu-memory-utilization 0.92 \
+  --enable-prefix-caching</pre><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://research.ibm.com/blog/distributed-inference" target="_blank" rel="noopener">IBM Research: distributed inference</a>: Six fleet-level techniques, explained simply</li><li><a href="https://arxiv.org/pdf/2504.19720" target="_blank" rel="noopener">Survey: efficient LLM inference serving</a>: A map of the research</li></ul></section>
 <h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Work backwards. Peak rate λ and targets give goodput per replica g from a load test. Replicas = ceil(λ ÷ (g · 0.7)). In-flight = λ · latency, and KV needed = in-flight · tokens · KV_bytes. If KV or compute per replica does not fit, change model, precision or GPU before adding machinery.</p>
 <div class="pn"><a class="btn" href="wide-expert-parallelism.html">Back: Wide expert parallelism</a><a class="btn main" href="../#/play">Finish in the playground</a></div>
 </article></div></main>

@@ -96,3 +96,16 @@ test('search finds ideas, labs, incidents and symptoms', () => {
   assert.deepStrictEqual(searchAll('zzzz'), []);
   assert.deepStrictEqual(searchAll('  '), []);
 });
+test('every idea names its sources, and its server commands are real commands', () => {
+  const { SOURCES } = new Function(read('data_quiz.js') + ';return {SOURCES}')();
+  const out = require('../build.js').pages();
+  SOURCES.forEach(s => assert.match(s[1], /^https:\/\/\S+$/, s[0]));
+  CONCEPTS.forEach(c => {
+    assert.ok(Array.isArray(c.src) && c.src.length >= 2, `${c.title}: at least two sources`);
+    c.src.forEach(i => assert.ok(SOURCES[i], `${c.title}: source ${i}`));
+    if (c.cfg) assert.match(c.cfg, /^(#.*\n)*(vllm (serve|bench serve) |curl -s localhost:8000\/metrics )/, c.title);
+    const page = Object.values(out).find(h => h.includes(`<h1>${c.ask}</h1>`));
+    assert.ok(page.includes(`href="${SOURCES[c.src[0]][1]}"`), `${c.title}: page links its source`);
+  });
+  assert.ok(CONCEPTS.filter(c => c.cfg).length >= 30, 'most ideas show a command');
+});

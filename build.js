@@ -47,7 +47,7 @@ function page(file, title, desc, body, esc) {
 `;
 }
 function pages() {
-  const { CONCEPTS, LEVELS, TRIAGE, esc, md } = new Function(['data_concepts_core.js', 'data_concepts.js', 'data_quiz.js', 'ui.js'].map(src).join('\n') + ';return {CONCEPTS,LEVELS,TRIAGE,esc,md}')();
+  const { CONCEPTS, LEVELS, TRIAGE, esc, md, realHTML } = new Function(['data_concepts_core.js', 'data_concepts.js', 'data_quiz.js', 'ui.js'].map(src).join('\n') + ';return {CONCEPTS,LEVELS,TRIAGE,esc,md,realHTML}')();
   const level = c => LEVELS[c.level - 1].name, file = c => `learn/${slug(c)}.html`, out = {};
   CONCEPTS.forEach((c, i) => {
     const p = CONCEPTS[i - 1], n = CONCEPTS[i + 1];
@@ -59,6 +59,7 @@ function pages() {
 <div class="fact"><b>In numbers</b><span>${esc(c.unit)}</span></div>
 <p><a class="btn main" href="../#/learn/${c.id}">Try ${esc(c.title)} in the interactive course</a></p>
 <section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>${md(c.knob)}</dd><dt>Watch this</dt><dd>${md(c.watch)}</dd><dt>Common mistake</dt><dd>${md(c.mistake)}</dd><dt>Practise</dt><dd>${md(c.practice)}</dd></dl></section>
+${realHTML(c)}
 <h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">${md(c.mathInternals)}</p>
 <div class="pn">${p ? `<a class="btn" href="${slug(p)}.html">Back: ${esc(p.title)}</a>` : '<span></span>'}${n ? `<a class="btn main" href="${slug(n)}.html">Next: ${esc(n.title)}</a>` : '<a class="btn main" href="../#/play">Finish in the playground</a>'}</div>
 </article>`, esc);

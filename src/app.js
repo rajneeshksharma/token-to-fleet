@@ -49,6 +49,7 @@ function viewConcept(host,id){ const c=CONCEPTS[id-1],m=()=>S.mastered.includes(
    <div class="fact"><b>In numbers</b><span>${c.unit}</span></div>
    ${l?`<section class="sect"><h2>See it happen</h2>${labHTML(l,'h2')}</section>`:''}
    <section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>${md(c.knob)}</dd><dt>Watch this</dt><dd>${md(c.watch)}</dd><dt>Common mistake</dt><dd>${md(c.mistake)}</dd><dt>Practise</dt><dd>${md(c.practice)}</dd></dl><div class="row" style="margin-top:18px"><button class="btn sm" id="tp">Copy a tutor prompt</button><span class="small muted">Paste it into any AI assistant to be coached on this concept.</span></div></section>
+   ${realHTML(c)}
    <details class="deep"><summary>The mathematics and internals</summary><div>${md(c.mathInternals)}</div></details>
    <section class="sect"><h2>Check yourself</h2><p class="muted small" style="margin-bottom:14px">A correct answer with “I am sure” marks this idea as mastered. You can also mark it yourself at the top of the page.</p><div id="cq"></div></section>
    <div class="pn">${p?`<a class="btn" href="#/learn/${p.id}">Back: ${p.title}</a>`:'<span></span>'}${n?`<a class="btn main" href="#/learn/${n.id}">Next: ${n.title}</a>`:'<a class="btn main" href="#/play">Finish in the playground</a>'}</div></article></div>`;

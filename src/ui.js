@@ -34,6 +34,7 @@ function controls(host,spec,v,cb,locked=[]){
     else $('input',el).oninput=e=>{ v[s.k]=s.type==='steps'?s.vals[+e.target.value]:+e.target.value; sync(); cb(s.k); }; }
   sync(); return {sync};
 }
+function realHTML(c){ return `<section class="master real"><h2>${c.cfg?'On a real vLLM server':'Sources'}</h2>${c.cfg?`<pre>${esc(c.cfg)}</pre><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3>`:'<p class="small muted">There is no single command to copy for this idea. The sources below show how it is done.</p>'}<ul>${c.src.map(i=>SOURCES[i]).map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>: ${esc(s[2])}</li>`).join('')}</ul></section>`; }
 const statsHTML=a=>`<div class="stats">${a.map(([l,b,s,c])=>`<div class="stat"><span>${l}</span><b class="${c||''}">${b}</b>${s?`<small>${s}</small>`:''}</div>`).join('')}</div>`;
 const legendHTML=a=>`<div class="legend">${a.map(([c,l])=>`<span><i class="${c}"></i>${l}</span>`).join('')}</div>`;
 function segBar(parts,total,label){ // parts: [class, value, name]
