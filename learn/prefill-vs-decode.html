@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prefill vs decode explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is the difference between prefill and decode in an LLM? | Token to Fleet</title>
 <meta name="description" content="Every AI reply happens in two very different steps: first it speed-reads your entire question all at once (Prefill), and then it writes out its answer one word at a time (Decode).">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/prefill-vs-decode.html">
-<meta property="og:title" content="Prefill vs decode explained: LLM inference in plain words">
+<meta property="og:title" content="What is the difference between prefill and decode in an LLM?">
 <meta property="og:description" content="Every AI reply happens in two very different steps: first it speed-reads your entire question all at once (Prefill), and then it writes out its answer one word at a time (Decode).">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/prefill-vs-decode.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 3: Advanced</p><h1>Prefill vs decode</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 3: Advanced / Prefill vs decode</p><h1>What is the difference between prefill and decode in an LLM?</h1></div></div>
 <p class="lead">Every AI reply happens in two very different steps: first it speed-reads your entire question all at once (Prefill), and then it writes out its answer one word at a time (Decode).</p>
 <div class="pair"><div><h2>Picture it</h2><p>Prefill is reading an entire 10-page brief in one focused gulp before a meeting; Decode is speaking your response aloud one word at a time because each word depends on the word you just said.</p></div><div><h2>What the system does</h2><p>LLM inference has two radically different phases: Prefill crunches all input prompt tokens in parallel to build the initial KV cache, while Decode generates output tokens strictly one after another.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Understanding this split lets engines apply specialized kernels (chunked prefill, FlashAttention vs. FlashDecoding) to each phase.</p></div><div><h2>You pay</h2><p>Co-locating heavy compute-bound prefills and delicate memory-bound decodes on the same GPU creates interference—prefills stall active decode streams.</p></div></div>

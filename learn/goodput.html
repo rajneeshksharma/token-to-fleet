@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Goodput explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is goodput in LLM serving? | Token to Fleet</title>
 <meta name="description" content="How many answers per second the server delivers that are ALSO fast enough to keep real users happy—because late, laggy answers don’t count as useful output.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/goodput.html">
-<meta property="og:title" content="Goodput explained: LLM inference in plain words">
+<meta property="og:title" content="What is goodput in LLM serving?">
 <meta property="og:description" content="How many answers per second the server delivers that are ALSO fast enough to keep real users happy—because late, laggy answers don’t count as useful output.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/goodput.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 4: Boss level</p><h1>Goodput</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 4: Boss level / Goodput</p><h1>What is goodput in LLM serving?</h1></div></div>
 <p class="lead">How many answers per second the server delivers that are ALSO fast enough to keep real users happy—because late, laggy answers don’t count as useful output.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Like pizza delivery with a &quot;30-minutes-or-it’s-free&quot; guarantee: baking 200 pizzas an hour (raw throughput) means nothing if traffic makes 150 of them arrive cold in 55 minutes (near-zero goodput).</p></div><div><h2>What the system does</h2><p>Goodput measures the useful throughput—only counting tokens or requests that actually finish within your user-facing latency SLA deadlines (both TTFT and ITL).</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Aligns infrastructure provisioning and autoscaling directly with real user experience and revenue-generating capacity per GPU dollar.</p></div><div><h2>You pay</h2><p>Optimizing for 99% SLA goodput forces you to reject naive max-batch benchmarks and keep headroom for traffic bursts, lowering raw vanity tok/s.</p></div></div>

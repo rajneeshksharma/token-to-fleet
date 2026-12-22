@@ -51,8 +51,8 @@ function pages() {
   const level = c => LEVELS[c.level - 1].name, file = c => `learn/${slug(c)}.html`, out = {};
   CONCEPTS.forEach((c, i) => {
     const p = CONCEPTS[i - 1], n = CONCEPTS[i + 1];
-    out[file(c)] = page(file(c), `${c.title} explained: LLM inference in plain words`, c.easyMeaning, `<article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level ${c.level}: ${level(c)}</p><h1>${esc(c.title)}</h1></div></div>
+    out[file(c)] = page(file(c), c.ask, c.easyMeaning, `<article style="max-width:860px">
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level ${c.level}: ${level(c)} / ${esc(c.title)}</p><h1>${esc(c.ask)}</h1></div></div>
 <p class="lead">${esc(c.easyMeaning)}</p>
 <div class="pair"><div><h2>Picture it</h2><p>${esc(c.analogy)}</p></div><div><h2>What the system does</h2><p>${esc(c.meaning)}</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>${esc(c.improves)}</p></div><div><h2>You pay</h2><p>${esc(c.getsWorse)}</p></div></div>

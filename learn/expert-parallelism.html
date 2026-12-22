@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Expert parallelism explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is expert parallelism in LLM serving? | Token to Fleet</title>
 <meta name="description" content="Instead of firing up one giant brain for every word, the AI is made of many smaller &quot;specialist&quot; mini-brains placed on different computers, and each word only visits the 1 or 2 specialists it needs.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/expert-parallelism.html">
-<meta property="og:title" content="Expert parallelism explained: LLM inference in plain words">
+<meta property="og:title" content="What is expert parallelism in LLM serving?">
 <meta property="og:description" content="Instead of firing up one giant brain for every word, the AI is made of many smaller &quot;specialist&quot; mini-brains placed on different computers, and each word only visits the 1 or 2 specialists it needs.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/expert-parallelism.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 4: Boss level</p><h1>Expert parallelism</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 4: Boss level / Expert parallelism</p><h1>What is expert parallelism in LLM serving?</h1></div></div>
 <p class="lead">Instead of firing up one giant brain for every word, the AI is made of many smaller &quot;specialist&quot; mini-brains placed on different computers, and each word only visits the 1 or 2 specialists it needs.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Like a hospital clinic with 64 specialist doctors in separate rooms: each patient only visits the 2 specialists relevant to their symptoms instead of consulting all 64 doctors.</p></div><div><h2>What the system does</h2><p>Expert Parallelism (EP) distributes the specialized sub-networks (&quot;experts&quot;) of a Mixture-of-Experts (MoE) model across different GPUs, dynamically routing each token only to the top few experts it needs.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Allows massive total-parameter models (e.g., 600B+) to run with the fast per-token compute cost of a much smaller active model (~37B active).</p></div><div><h2>You pay</h2><p>Triggers latency-sensitive All-to-All network shuffles every layer and suffers from &quot;hot expert&quot; stragglers when many tokens crowd onto one GPU’s expert.</p></div></div>

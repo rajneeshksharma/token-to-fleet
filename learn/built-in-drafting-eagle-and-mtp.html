@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Built-in drafting (EAGLE and MTP) explained: LLM inference in plain words | Token to Fleet</title>
+<title>What are EAGLE and MTP built-in drafting? | Token to Fleet</title>
 <meta name="description" content="Rather than hiring a separate helper to guess ahead, the big AI grows a small extra head that guesses its own next words, and it guesses better.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/built-in-drafting-eagle-and-mtp.html">
-<meta property="og:title" content="Built-in drafting (EAGLE and MTP) explained: LLM inference in plain words">
+<meta property="og:title" content="What are EAGLE and MTP built-in drafting?">
 <meta property="og:description" content="Rather than hiring a separate helper to guess ahead, the big AI grows a small extra head that guesses its own next words, and it guesses better.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/built-in-drafting-eagle-and-mtp.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 8: Fleet architect</p><h1>Built-in drafting (EAGLE and MTP)</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 8: Fleet architect / Built-in drafting (EAGLE and MTP)</p><h1>What are EAGLE and MTP built-in drafting?</h1></div></div>
 <p class="lead">Rather than hiring a separate helper to guess ahead, the big AI grows a small extra head that guesses its own next words, and it guesses better.</p>
 <div class="pair"><div><h2>Picture it</h2><p>A long-married couple finishing each other’s sentences, compared with a stranger guessing.</p></div><div><h2>What the system does</h2><p>EAGLE trains a light head on the target model’s own internal states. Multi-token prediction trains such heads together with the model. Both replace the separate draft model in speculative decoding.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Higher acceptance and less overhead than a separate draft model, so speculation stays useful at busier loads.</p></div><div><h2>You pay</h2><p>Needs a head trained for your exact model. Fine-tune the base and the head’s guesses drift.</p></div></div>

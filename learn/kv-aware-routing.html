@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KV-aware routing explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is KV-aware routing in LLM serving? | Token to Fleet</title>
 <meta name="description" content="A smart traffic director that sends your message to whichever server computer already remembers the earlier part of your chat or document, avoiding repeat reading work.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/kv-aware-routing.html">
-<meta property="og:title" content="KV-aware routing explained: LLM inference in plain words">
+<meta property="og:title" content="What is KV-aware routing in LLM serving?">
 <meta property="og:description" content="A smart traffic director that sends your message to whichever server computer already remembers the earlier part of your chat or document, avoiding repeat reading work.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/kv-aware-routing.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 4: Boss level</p><h1>KV-aware routing</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 4: Boss level / KV-aware routing</p><h1>What is KV-aware routing in LLM serving?</h1></div></div>
 <p class="lead">A smart traffic director that sends your message to whichever server computer already remembers the earlier part of your chat or document, avoiding repeat reading work.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Like a call-center router connecting you back to the exact support agent who already has your case file open on their screen, instead of a random agent who must re-read your 20-page history.</p></div><div><h2>What the system does</h2><p>KV-aware routing is a smart load-balancer strategy that steers incoming requests to whichever GPU replica already holds the matching prefix KV cache in memory, rather than naive round-robin.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Multiplies cluster-wide prefix cache hit rates across multi-replica deployments, cutting fleet TTFT and redundant prefill GPU burn.</p></div><div><h2>You pay</h2><p>Popular shared prefixes can create &quot;hot-spot&quot; load imbalance on one replica unless the router balances cache affinity against queue depth.</p></div></div>

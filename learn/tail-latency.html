@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tail latency explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is tail latency in LLM serving? | Token to Fleet</title>
 <meta name="description" content="The experience of your unluckiest users. If 1 in 100 replies is painfully slow, someone who sends 100 messages a day meets it every day.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/tail-latency.html">
-<meta property="og:title" content="Tail latency explained: LLM inference in plain words">
+<meta property="og:title" content="What is tail latency in LLM serving?">
 <meta property="og:description" content="The experience of your unluckiest users. If 1 in 100 replies is painfully slow, someone who sends 100 messages a day meets it every day.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/tail-latency.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 6: Production operator</p><h1>Tail latency</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 6: Production operator / Tail latency</p><h1>What is tail latency in LLM serving?</h1></div></div>
 <p class="lead">The experience of your unluckiest users. If 1 in 100 replies is painfully slow, someone who sends 100 messages a day meets it every day.</p>
 <div class="pair"><div><h2>Picture it</h2><p>A train line that is on time on average but strands you overnight once a month. You would not describe it as reliable.</p></div><div><h2>What the system does</h2><p>Percentiles describe the spread of waiting times. P50 is a typical request; P99 is the slowest 1%. In serving, the tail comes from queueing, long prompts and preemption, not from the average step.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Designing for P99 gives a service that feels dependable, and reveals trouble earlier than the average does.</p></div><div><h2>You pay</h2><p>Protecting the tail needs spare capacity. The last few percent are the most expensive to buy.</p></div></div>

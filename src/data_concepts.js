@@ -186,6 +186,17 @@ const NEW = [
   mathInternals:'Work backwards. Peak rate λ and targets give goodput per replica g from a load test. Replicas = ceil(λ ÷ (g · 0.7)). In-flight = λ · latency, and KV needed = in-flight · tokens · KV_bytes. If KV or compute per replica does not fit, change model, precision or GPU before adding machinery.',
   lab:null, m:['Your own checklist. Write the target first and refuse to discuss tools before it exists.','Goodput per dollar for the whole service, week over week.','Starting from the most advanced technique because it is interesting. Start from the traffic.','Take the six incidents in the playground. For each, write the smallest change that works and one tempting change you rejected.'] },
 ];
+// The question each concept answers, as people type it into a search engine. Used as the title of its page in learn/.
+const ASK = {
+1:'What are tokens in an LLM?', 2:'What are model weights in an LLM?', 3:'What is latency in LLM serving?', 4:'What is throughput in LLM serving?', 5:'What is a context window in an LLM?',
+6:'What is batching in LLM inference?', 7:'What is the KV cache in an LLM?', 8:'What is quantization in an LLM?', 9:'What is time to first token (TTFT)?', 10:'What is inter-token latency in an LLM?',
+11:'What is continuous batching in LLM serving?', 12:'What is the difference between prefill and decode in an LLM?', 13:'What is prefix caching in LLM serving?', 14:'What is paged attention in LLM serving?', 15:'What is tensor parallelism in LLM serving?',
+16:'What is speculative decoding in an LLM?', 17:'What is disaggregated serving for LLMs?', 18:'What is KV-aware routing in LLM serving?', 19:'What is expert parallelism in LLM serving?', 20:'What is goodput in LLM serving?',
+21:'What is the roofline model for LLM inference?', 22:'What is chunked prefill in LLM serving?', 23:'What are GQA and MLA compact attention?', 24:'What are attention kernels in LLM inference?', 25:'What is KV cache offloading?',
+26:'What is tail latency in LLM serving?', 27:'How do you load test an LLM server?', 28:'What is admission control in LLM serving?', 29:'How do autoscaling and cold starts work in LLM serving?', 30:'How do you work out LLM cost per million tokens?',
+31:'What are structured outputs in an LLM?', 32:'What is multi-LoRA serving?', 33:'How do agents and reasoning models change LLM serving?', 34:'What is multimodal serving for LLMs?', 35:'What is long-context serving for LLMs?',
+36:'What is pipeline parallelism in LLM serving?', 37:'What are EAGLE and MTP built-in drafting?', 38:'What are FP8 and FP4 formats in LLM inference?', 39:'What is wide expert parallelism in LLM serving?', 40:'How do you design a whole LLM serving stack?',
+};
 const LAB_OF = {1:'tokens',2:'kv',3:'scheduler',4:'load',5:'tokens',6:'roofline',7:'kv',8:'kv',9:'scheduler',10:'scheduler',11:'scheduler',12:'scheduler',13:'paged',14:'paged',15:'parallel',16:'spec',17:'scheduler',18:'routing',19:'parallel',20:'load'};
 const CONCEPTS = ORIG.map(c=>({...c,...(FIXES[c.id]||{}),lab:LAB_OF[c.id],m:MASTER[c.id]})).concat(NEW);
-CONCEPTS.forEach(c=>{ const [knob,watch,mistake,practice]=c.m; Object.assign(c,{knob,watch,mistake,practice}); });
+CONCEPTS.forEach(c=>{ const [knob,watch,mistake,practice]=c.m; Object.assign(c,{knob,watch,mistake,practice,ask:ASK[c.id]}); });

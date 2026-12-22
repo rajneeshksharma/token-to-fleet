@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paged attention explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is paged attention in LLM serving? | Token to Fleet</title>
 <meta name="description" content="Instead of reserving a giant empty block of memory for every user upfront &quot;just in case,&quot; the server hands out small neat chunks of memory only as a conversation actually grows.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/paged-attention.html">
-<meta property="og:title" content="Paged attention explained: LLM inference in plain words">
+<meta property="og:title" content="What is paged attention in LLM serving?">
 <meta property="og:description" content="Instead of reserving a giant empty block of memory for every user upfront &quot;just in case,&quot; the server hands out small neat chunks of memory only as a conversation actually grows.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/paged-attention.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 3: Advanced</p><h1>Paged attention</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 3: Advanced / Paged attention</p><h1>What is paged attention in LLM serving?</h1></div></div>
 <p class="lead">Instead of reserving a giant empty block of memory for every user upfront &quot;just in case,&quot; the server hands out small neat chunks of memory only as a conversation actually grows.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Like OS virtual memory or a loose-leaf ring binder: you grab blank pages from anywhere on the shelf only when you fill a page, instead of reserving a massive 500-page bound notebook per user upfront.</p></div><div><h2>What the system does</h2><p>PagedAttention splits each request’s KV cache into small fixed-size memory blocks that can live anywhere in GPU RAM, allocating new blocks on demand as tokens are generated.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Cuts KV cache memory waste from ~60–80% down to under 4%, allowing 2×–4× larger batch sizes and higher throughput.</p></div><div><h2>You pay</h2><p>Introduces block-table indirection lookups inside custom CUDA attention kernels instead of simple contiguous pointer math.</p></div></div>

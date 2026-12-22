@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Context window explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is a context window in an LLM? | Token to Fleet</title>
 <meta name="description" content="The AI’s short-term memory limit—how much conversation and uploaded text it can keep in view during one chat before older parts no longer fit.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/context-window.html">
-<meta property="og:title" content="Context window explained: LLM inference in plain words">
+<meta property="og:title" content="What is a context window in an LLM?">
 <meta property="og:description" content="The AI’s short-term memory limit—how much conversation and uploaded text it can keep in view during one chat before older parts no longer fit.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/context-window.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 1: Easy</p><h1>Context window</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 1: Easy / Context window</p><h1>What is a context window in an LLM?</h1></div></div>
 <p class="lead">The AI’s short-term memory limit—how much conversation and uploaded text it can keep in view during one chat before older parts no longer fit.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Like the size of an architect’s desk: you can only spread out so many blueprint pages plus blank scratchpad sheets before older pages fall off the edge.</p></div><div><h2>What the system does</h2><p>The context window is the maximum combined budget of input prompt tokens plus generated output tokens a model can hold in working focus during a single request.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Large context windows let you feed entire codebases, legal contracts, or multi-hour transcripts without lossy chunking.</p></div><div><h2>You pay</h2><p>Longer active contexts quadratically increase prefill attention work and linearly bloat per-request KV cache memory.</p></div></div>

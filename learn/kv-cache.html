@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KV cache explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is the KV cache in an LLM? | Token to Fleet</title>
 <meta name="description" content="A quick scratchpad where the AI saves its reading notes on earlier words in your chat, so it doesn’t have to re-read the whole conversation from scratch for every new word it types.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/kv-cache.html">
-<meta property="og:title" content="KV cache explained: LLM inference in plain words">
+<meta property="og:title" content="What is the KV cache in an LLM?">
 <meta property="og:description" content="A quick scratchpad where the AI saves its reading notes on earlier words in your chat, so it doesn’t have to re-read the whole conversation from scratch for every new word it types.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/kv-cache.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 2: Medium</p><h1>KV cache</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 2: Medium / KV cache</p><h1>What is the KV cache in an LLM?</h1></div></div>
 <p class="lead">A quick scratchpad where the AI saves its reading notes on earlier words in your chat, so it doesn’t have to re-read the whole conversation from scratch for every new word it types.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Like jotting running subtotals on a notepad while adding a long receipt—when one new item is scanned, you just add it to your saved note instead of re-adding all 500 previous items.</p></div><div><h2>What the system does</h2><p>The KV (Key-Value) cache stores intermediate attention vectors for every past token in GPU memory so the model doesn’t recompute the entire conversation from scratch on every new token.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Each new token only computes its own key and value, instead of re-running the whole conversation through the model every step.</p></div><div><h2>You pay</h2><p>Eats massive amounts of GPU VRAM per active user and becomes the primary memory bottleneck at high concurrency or long contexts.</p></div></div>

@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Multimodal serving explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is multimodal serving for LLMs? | Token to Fleet</title>
 <meta name="description" content="Pictures and sound are first turned into token-like pieces by a separate small model, and one photo can count as much as a page of text.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/multimodal-serving.html">
-<meta property="og:title" content="Multimodal serving explained: LLM inference in plain words">
+<meta property="og:title" content="What is multimodal serving for LLMs?">
 <meta property="og:description" content="Pictures and sound are first turned into token-like pieces by a separate small model, and one photo can count as much as a page of text.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/multimodal-serving.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 7: Workload specialist</p><h1>Multimodal serving</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 7: Workload specialist / Multimodal serving</p><h1>What is multimodal serving for LLMs?</h1></div></div>
 <p class="lead">Pictures and sound are first turned into token-like pieces by a separate small model, and one photo can count as much as a page of text.</p>
 <div class="pair"><div><h2>Picture it</h2><p>A court interpreter who must translate an exhibit before the judge can consider it. Hearings with ten exhibits need more interpreters, not more judges.</p></div><div><h2>What the system does</h2><p>An encoder converts images, audio or video into embeddings that sit in the prompt beside text tokens. Encoding is a third phase, before prefill, with its own cost and its own cache.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Encoder caching and separate encoder workers stop image-heavy requests from stalling text users.</p></div><div><h2>You pay</h2><p>Token counts jump with resolution, preprocessing can choke the CPU, and video fills a context window very quickly.</p></div></div>

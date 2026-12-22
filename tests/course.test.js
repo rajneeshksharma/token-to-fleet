@@ -68,3 +68,11 @@ test('every field guide symptom has a question page', () => {
     assert.match(out[f], /href="\.\.\/learn\/[a-z0-9-]+\.html"/, f);
   });
 });
+test('every concept page is titled with the question it answers', () => {
+  const out = require('../build.js').pages();
+  CONCEPTS.forEach(c => {
+    assert.match(c.ask || '', /^(What|How) [^<>&"']+\?$/, c.title);
+    const hit = Object.keys(out).filter(f => out[f].includes(`<title>${c.ask} | Token to Fleet</title>`) && out[f].includes(`<h1>${c.ask}</h1>`));
+    assert.strictEqual(hit.length, 1, c.title);
+  });
+});

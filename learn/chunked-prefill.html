@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chunked prefill explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is chunked prefill in LLM serving? | Token to Fleet</title>
 <meta name="description" content="Instead of making everyone pause while the AI reads one huge document, the server reads it in slices and keeps typing to everyone else between slices.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/chunked-prefill.html">
-<meta property="og:title" content="Chunked prefill explained: LLM inference in plain words">
+<meta property="og:title" content="What is chunked prefill in LLM serving?">
 <meta property="og:description" content="Instead of making everyone pause while the AI reads one huge document, the server reads it in slices and keeps typing to everyone else between slices.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/chunked-prefill.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 5: Engine tuner</p><h1>Chunked prefill</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 5: Engine tuner / Chunked prefill</p><h1>What is chunked prefill in LLM serving?</h1></div></div>
 <p class="lead">Instead of making everyone pause while the AI reads one huge document, the server reads it in slices and keeps typing to everyone else between slices.</p>
 <div class="pair"><div><h2>Picture it</h2><p>A cashier with a customer who has 300 coupons. Scanning ten coupons between each regular customer keeps the queue moving, though the coupon customer finishes a little later.</p></div><div><h2>What the system does</h2><p>Chunked prefill splits a long prompt into pieces and packs each piece into the same step as ongoing decodes, under a fixed token budget per step.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Removes the long freezes that active streams feel when a big prompt arrives, and fills idle compute in decode steps.</p></div><div><h2>You pay</h2><p>The long prompt itself finishes later when the budget is small, because it is read over more steps.</p></div></div>

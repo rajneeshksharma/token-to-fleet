@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Continuous batching explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is continuous batching in LLM serving? | Token to Fleet</title>
 <meta name="description" content="The instant one user’s short reply finishes, the server immediately gives that open seat to a new waiting user instead of making everyone wait for the longest reply in the group to finish.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/continuous-batching.html">
-<meta property="og:title" content="Continuous batching explained: LLM inference in plain words">
+<meta property="og:title" content="What is continuous batching in LLM serving?">
 <meta property="og:description" content="The instant one user’s short reply finishes, the server immediately gives that open seat to a new waiting user instead of making everyone wait for the longest reply in the group to finish.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/continuous-batching.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 3: Advanced</p><h1>Continuous batching</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 3: Advanced / Continuous batching</p><h1>What is continuous batching in LLM serving?</h1></div></div>
 <p class="lead">The instant one user’s short reply finishes, the server immediately gives that open seat to a new waiting user instead of making everyone wait for the longest reply in the group to finish.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Like a busy sushi conveyor bar where a new guest sits down the moment a single stool opens up, instead of making everyone wait outside until all 12 diners finish dessert.</p></div><div><h2>What the system does</h2><p>Continuous (iteration-level) batching evicts finished requests the instant they emit an end-of-sequence token and injects waiting requests on the very next token step.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Eliminates wasted padding bubbles from short vs. long replies, boosting real-world serving throughput by 2×–8×.</p></div><div><h2>You pay</h2><p>Requires a dynamic token-level scheduler and non-contiguous KV memory manager, and newly injected prefills can momentarily jitter ongoing ITL.</p></div></div>

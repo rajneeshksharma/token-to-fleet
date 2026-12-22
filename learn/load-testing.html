@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Load testing explained: LLM inference in plain words | Token to Fleet</title>
+<title>How do you load test an LLM server? | Token to Fleet</title>
 <meta name="description" content="Rehearsing a busy day before it happens, with pretend users who keep arriving even when the server is struggling, just as real ones do.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/load-testing.html">
-<meta property="og:title" content="Load testing explained: LLM inference in plain words">
+<meta property="og:title" content="How do you load test an LLM server?">
 <meta property="og:description" content="Rehearsing a busy day before it happens, with pretend users who keep arriving even when the server is struggling, just as real ones do.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/load-testing.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 6: Production operator</p><h1>Load testing</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 6: Production operator / Load testing</p><h1>How do you load test an LLM server?</h1></div></div>
 <p class="lead">Rehearsing a busy day before it happens, with pretend users who keep arriving even when the server is struggling, just as real ones do.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Testing a restaurant with ten friends who politely wait their turn, against opening the doors on a Friday night. The friends slow down when the kitchen does; the street does not.</p></div><div><h2>What the system does</h2><p>An open-loop test sends requests at a fixed rate whatever the server does. A closed-loop test keeps N users who each wait for a reply before asking again. Only the first shows what overload looks like.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Finds your real capacity: the highest arrival rate that still meets your latency targets.</p></div><div><h2>You pay</h2><p>A trustworthy test needs realistic lengths, realistic shared prefixes and enough time. Quick tests flatter you.</p></div></div>

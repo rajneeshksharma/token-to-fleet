@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tokens explained: LLM inference in plain words | Token to Fleet</title>
+<title>What are tokens in an LLM? | Token to Fleet</title>
 <meta name="description" content="AI does not read whole sentences at once—it chops text into small word-pieces (like &quot;play&quot; + &quot;ing&quot;) and reads or writes one small piece at a time.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/tokens.html">
-<meta property="og:title" content="Tokens explained: LLM inference in plain words">
+<meta property="og:title" content="What are tokens in an LLM?">
 <meta property="og:description" content="AI does not read whole sentences at once—it chops text into small word-pieces (like &quot;play&quot; + &quot;ing&quot;) and reads or writes one small piece at a time.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/tokens.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 1: Easy</p><h1>Tokens</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 1: Easy / Tokens</p><h1>What are tokens in an LLM?</h1></div></div>
 <p class="lead">AI does not read whole sentences at once—it chops text into small word-pieces (like &quot;play&quot; + &quot;ing&quot;) and reads or writes one small piece at a time.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Like LEGO bricks for language: instead of molding a custom statue for every possible word in the dictionary, you snap together reusable standard bricks like &quot;un&quot;, &quot;believ&quot;, and &quot;able&quot;.</p></div><div><h2>What the system does</h2><p>Tokens are the bite-sized chunks of characters—words, subwords, punctuation, or code fragments—that an AI model actually reads as input and generates one by one as output.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Compact vocabulary (~32k–128k pieces) that can represent any word, code snippet, or emoji without &quot;unknown word&quot; failures.</p></div><div><h2>You pay</h2><p>Rare words, non-English scripts, or long numbers split into many tokens—inflating compute cost, latency, and context usage.</p></div></div>

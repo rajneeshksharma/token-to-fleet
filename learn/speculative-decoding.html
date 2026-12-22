@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Speculative decoding explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is speculative decoding in an LLM? | Token to Fleet</title>
 <meta name="description" content="A tiny, super-fast helper AI guesses the next few words ahead, and the big smart AI checks all those guesses in one quick glance—giving you the big AI’s exact quality at 2× the speed.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/speculative-decoding.html">
-<meta property="og:title" content="Speculative decoding explained: LLM inference in plain words">
+<meta property="og:title" content="What is speculative decoding in an LLM?">
 <meta property="og:description" content="A tiny, super-fast helper AI guesses the next few words ahead, and the big smart AI checks all those guesses in one quick glance—giving you the big AI’s exact quality at 2× the speed.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/speculative-decoding.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 4: Boss level</p><h1>Speculative decoding</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 4: Boss level / Speculative decoding</p><h1>What is speculative decoding in an LLM?</h1></div></div>
 <p class="lead">A tiny, super-fast helper AI guesses the next few words ahead, and the big smart AI checks all those guesses in one quick glance—giving you the big AI’s exact quality at 2× the speed.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Like a paralegal rapidly drafting the next four standard sentences of a contract so the senior partner can review and stamp all four in one glance—only rewriting where she disagrees.</p></div><div><h2>What the system does</h2><p>Speculative decoding uses a tiny, lightning-fast &quot;draft&quot; model (or draft heads) to guess the next several tokens ahead, then lets the giant target model verify all guesses in a single parallel forward pass.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Accelerates single-stream decode speed (2×–3× lower ITL) with mathematically identical output quality to the giant target model.</p></div><div><h2>You pay</h2><p>Burns extra FLOPs verifying rejected draft tokens—under heavy batch load or unpredictable creative text, it can actually hurt total system throughput.</p></div></div>

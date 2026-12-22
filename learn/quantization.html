@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quantization explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is quantization in an LLM? | Token to Fleet</title>
 <meta name="description" content="Shrinking the AI’s brain file by rounding off long decimal numbers into shorter numbers—making the AI much smaller and faster with barely any drop in quality.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/quantization.html">
-<meta property="og:title" content="Quantization explained: LLM inference in plain words">
+<meta property="og:title" content="What is quantization in an LLM?">
 <meta property="og:description" content="Shrinking the AI’s brain file by rounding off long decimal numbers into shorter numbers—making the AI much smaller and faster with barely any drop in quality.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/quantization.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 2: Medium</p><h1>Quantization</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 2: Medium / Quantization</p><h1>What is quantization in an LLM?</h1></div></div>
 <p class="lead">Shrinking the AI’s brain file by rounding off long decimal numbers into shorter numbers—making the AI much smaller and faster with barely any drop in quality.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Like saving a RAW studio photo as a crisp high-quality JPEG: to the human eye it looks nearly identical, yet it takes a quarter of the storage and loads 3× faster.</p></div><div><h2>What the system does</h2><p>Quantization compresses model weights (and often the KV cache) from high-precision 16-bit numbers into compact 8-bit or 4-bit numbers.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Slashes VRAM footprint by 2×–4× (fitting huge models on fewer GPUs) and speeds up memory-bound token generation.</p></div><div><h2>You pay</h2><p>Aggressive quantization (especially naive INT4) can subtly degrade accuracy on brittle math, coding, or rare-fact tasks.</p></div></div>

@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prefix caching explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is prefix caching in LLM serving? | Token to Fleet</title>
 <meta name="description" content="When many questions start with the exact same instructions or background document, the AI reads and saves that shared beginning once so it can skip re-reading it next time.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/prefix-caching.html">
-<meta property="og:title" content="Prefix caching explained: LLM inference in plain words">
+<meta property="og:title" content="What is prefix caching in LLM serving?">
 <meta property="og:description" content="When many questions start with the exact same instructions or background document, the AI reads and saves that shared beginning once so it can skip re-reading it next time.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/prefix-caching.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 3: Advanced</p><h1>Prefix caching</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 3: Advanced / Prefix caching</p><h1>What is prefix caching in LLM serving?</h1></div></div>
 <p class="lead">When many questions start with the exact same instructions or background document, the AI reads and saves that shared beginning once so it can skip re-reading it next time.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Like photocopying a standard 10-page legal boilerplate header once in the morning and only handwriting the client-specific final paragraph for each customer.</p></div><div><h2>What the system does</h2><p>Prefix caching (automatic KV reuse) keeps the precomputed KV cache blocks of shared prompt beginnings—like system instructions, few-shot examples, or shared documents—in memory across requests.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Slashes TTFT by up to 5×–10× and eliminates redundant prefill GPU compute whenever prompts share common prefixes.</p></div><div><h2>You pay</h2><p>Consumes cache memory to retain warm KV blocks, adds hash-lookup &amp; eviction bookkeeping, and gives zero benefit if the very first token differs.</p></div></div>

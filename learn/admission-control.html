@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admission control explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is admission control in LLM serving? | Token to Fleet</title>
 <meta name="description" content="A polite doorman. When the place is full, it is kinder to say “try again in a moment” than to let everyone in and serve nobody well.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/admission-control.html">
-<meta property="og:title" content="Admission control explained: LLM inference in plain words">
+<meta property="og:title" content="What is admission control in LLM serving?">
 <meta property="og:description" content="A polite doorman. When the place is full, it is kinder to say “try again in a moment” than to let everyone in and serve nobody well.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/admission-control.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 6: Production operator</p><h1>Admission control</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 6: Production operator / Admission control</p><h1>What is admission control in LLM serving?</h1></div></div>
 <p class="lead">A polite doorman. When the place is full, it is kinder to say “try again in a moment” than to let everyone in and serve nobody well.</p>
 <div class="pair"><div><h2>Picture it</h2><p>An emergency department. Triage orders patients by need, and ambulances are diverted before the corridors fill up.</p></div><div><h2>What the system does</h2><p>Admission control decides which requests may enter, in what order, and which to refuse early. Priorities let urgent traffic pass background work; queue limits stop a backlog from ruining everyone.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Goodput stays high in overload, because accepted requests still finish on time.</p></div><div><h2>You pay</h2><p>Some users get a refusal. You need clear retry behaviour and a fair rule for who waits.</p></div></div>

@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roofline model explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is the roofline model for LLM inference? | Token to Fleet</title>
 <meta name="description" content="A one-picture test that tells you whether your GPU is waiting for data or waiting for maths, so you know which upgrade would actually help.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/roofline-model.html">
-<meta property="og:title" content="Roofline model explained: LLM inference in plain words">
+<meta property="og:title" content="What is the roofline model for LLM inference?">
 <meta property="og:description" content="A one-picture test that tells you whether your GPU is waiting for data or waiting for maths, so you know which upgrade would actually help.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/roofline-model.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 5: Engine tuner</p><h1>Roofline model</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 5: Engine tuner / Roofline model</p><h1>What is the roofline model for LLM inference?</h1></div></div>
 <p class="lead">A one-picture test that tells you whether your GPU is waiting for data or waiting for maths, so you know which upgrade would actually help.</p>
 <div class="pair"><div><h2>Picture it</h2><p>A kitchen with a slow pantry runner and fast chefs. Ordering one dish leaves the chefs idle; ordering thirty of the same dish means one pantry trip feeds everybody. Past some point the chefs are the limit and more orders just wait.</p></div><div><h2>What the system does</h2><p>The roofline model plots achievable speed against how much maths you do per byte read. The sloped part is limited by memory bandwidth, the flat part by compute, and the corner between them is the batch size worth aiming for.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>You stop guessing. One calculation says whether quantization, bigger batches, or more compute will move the number.</p></div><div><h2>You pay</h2><p>It is an upper bound. Real servers also lose time to synchronisation, scheduling and uneven batches.</p></div></div>

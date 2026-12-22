@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Long-context serving explained: LLM inference in plain words | Token to Fleet</title>
+<title>What is long-context serving for LLMs? | Token to Fleet</title>
 <meta name="description" content="Handling requests that include whole books. Reading them takes seconds, remembering them takes tens of gigabytes, and a few of them can fill a server.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/long-context-serving.html">
-<meta property="og:title" content="Long-context serving explained: LLM inference in plain words">
+<meta property="og:title" content="What is long-context serving for LLMs?">
 <meta property="og:description" content="Handling requests that include whole books. Reading them takes seconds, remembering them takes tens of gigabytes, and a few of them can fill a server.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/long-context-serving.html">
@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
-<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 7: Workload specialist</p><h1>Long-context serving</h1></div></div>
+<div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 7: Workload specialist / Long-context serving</p><h1>What is long-context serving for LLMs?</h1></div></div>
 <p class="lead">Handling requests that include whole books. Reading them takes seconds, remembering them takes tens of gigabytes, and a few of them can fill a server.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Moving house with one oversized sofa. The van, the stairs and the doorway all become the problem on the same day.</p></div><div><h2>What the system does</h2><p>Very long prompts stress every limit together: prefill time grows faster than length, KV memory grows with length, and each decode step must re-read that larger cache.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Dedicated pools, sequence-parallel prefill and compact caches keep giants from hurting ordinary users.</p></div><div><h2>You pay</h2><p>Few users per GPU and slow first tokens. Answer quality can also fall when the key fact is buried in the middle.</p></div></div>
