@@ -76,3 +76,12 @@ test('every concept page is titled with the question it answers', () => {
     assert.strictEqual(hit.length, 1, c.title);
   });
 });
+test('one of anything is singular, and the next lesson is the first one not mastered', () => {
+  const { count, nextUp } = new Function(read('data_concepts_core.js') + read('data_concepts.js') + read('ui.js') + read('home.js') + ';return {count,nextUp}')();
+  assert.strictEqual(count(1, 'GPU'), '1 GPU');
+  assert.strictEqual(count(4, 'GPU'), '4 GPUs');
+  assert.strictEqual(count(1200, 'token'), '1,200 tokens');
+  assert.strictEqual(nextUp([]).id, 1);
+  assert.strictEqual(nextUp([1, 33]).id, 2, 'opening or mastering a later lesson does not move the path');
+  assert.strictEqual(nextUp(CONCEPTS.map(c => c.id)), undefined);
+});

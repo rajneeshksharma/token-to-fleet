@@ -3,6 +3,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const n0=x=>Math.round(x).toLocaleString('en-US');
+const count=(n,w)=>`${n0(n)} ${w}${n===1?'':'s'}`;
 const sig=(x,d=1)=>x>=100?n0(x):x>=10?x.toFixed(Math.min(d,1)):x.toFixed(d);
 const ms=s=>!isFinite(s)?'–':s>=100?n0(s)+' s':s>=1?s.toFixed(1)+' s':s>=0.1?Math.round(s*1000)+' ms':(s*1000).toFixed(s<0.01?1:0)+' ms';
 const gb=x=>x>=1000?(x/1000).toFixed(2)+' TB':x>=100?Math.round(x)+' GB':x>=1?x.toFixed(1)+' GB':x>=0.001?Math.round(x*1000)+' MB':'0 GB';
