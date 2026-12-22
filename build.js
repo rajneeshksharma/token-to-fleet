@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path');
 const src = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 const font = (name, file, weights) => `@font-face{font-family:"${name}";font-weight:${weights};font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, 'src/fonts', file)).toString('base64')}) format("woff2")}`;
 const SITE = 'https://rajneeshksharma.github.io/token-to-fleet/';
-const ORDER = ['data_concepts_core.js', 'data_concepts.js', 'data_quiz.js', 'ui.js', 'engine.js', 'labs.js', 'play.js', 'recall.js', 'home.js', 'app.js'];
+const ORDER = ['data_concepts_core.js', 'data_concepts.js', 'data_quiz.js', 'ui.js', 'engine.js', 'labs.js', 'play.js', 'recall.js', 'home.js', 'search.js', 'app.js'];
 
 function build() {
   const js = ORDER.map(src).join('\n').replace(/^if\(typeof module.*$/gm, '').replace(/<\/script/gi, '<\\/script');

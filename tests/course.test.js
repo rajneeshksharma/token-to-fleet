@@ -85,3 +85,14 @@ test('one of anything is singular, and the next lesson is the first one not mast
   assert.strictEqual(nextUp([1, 33]).id, 2, 'opening or mastering a later lesson does not move the path');
   assert.strictEqual(nextUp(CONCEPTS.map(c => c.id)), undefined);
 });
+test('search finds ideas, labs, incidents and symptoms', () => {
+  const { searchAll } = new Function(['data_concepts_core.js', 'data_concepts.js', 'data_quiz.js', 'ui.js', 'engine.js', 'labs.js', 'play.js', 'search.js'].map(read).join('\n') + ';return {searchAll}')();
+  const hrefs = q => searchAll(q).map(r => r.href);
+  assert.strictEqual(hrefs('prefix caching')[0], '#/learn/13', 'a title match comes first');
+  assert.ok(hrefs('--max-num-seqs').some(h => h.startsWith('#/learn/')), 'engine flags are searchable');
+  assert.ok(hrefs('CFO').includes('#/play/cfo'));
+  assert.ok(hrefs('roofline').includes('#/labs/roofline'));
+  assert.ok(hrefs('broken json').includes('#/guide'), 'every word must match, in any order');
+  assert.deepStrictEqual(searchAll('zzzz'), []);
+  assert.deepStrictEqual(searchAll('  '), []);
+});

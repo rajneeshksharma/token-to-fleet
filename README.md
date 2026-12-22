@@ -27,6 +27,7 @@ So this is a practice ground in a browser tab. In the first example, two setting
 | **Playground** | A simulated service. Change the model, GPUs and engine settings, or solve 6 incidents under a budget |
 | **Recall** | 36 production scenarios, spaced flashcards and number drills |
 | **Field guide** | Symptom-to-fix table, 8-week plan, key numbers, formulas and sources. Every symptom also has [a page of its own](https://rajneeshksharma.github.io/token-to-fleet/questions/), such as [Why is my LLM slow to start answering?](https://rajneeshksharma.github.io/token-to-fleet/questions/why-is-my-llm-slow-to-start-answering.html) |
+| **Search** | One box over ideas, labs, incidents and symptoms. Engine flags and metric names work too |
 
 ![The serving playground](docs/playground.png)
 
@@ -77,6 +78,7 @@ npm test        # check the content and the simulator
 | `src/engine.js` | The serving simulator |
 | `src/labs.js`, `src/play.js`, `src/recall.js` | Labs, playground and recall |
 | `src/home.js`, `src/app.js` | First page, navigation and saved progress |
+| `src/search.js` | Search over ideas, labs, incidents and symptoms |
 | `src/style.css`, `src/shell.html` | Design and page frame |
 
 ## How far to trust the numbers
