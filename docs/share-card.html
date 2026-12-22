@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- Source of docs/share-card.png, the image shown when a link to the site is shared.
+     To rebuild it, open this file in a browser window of exactly 1200 by 630 pixels and save a screenshot as docs/share-card.png. With Chrome:
+     chrome --headless --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot=docs/share-card.png docs/share-card.html -->
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>Token to Fleet share card</title><style>
+@font-face{font-family:"Red Hat Text";font-weight:300 700;src:url(../src/fonts/red-hat-text.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:300 900;src:url(../src/fonts/red-hat-display.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;background:#14181b;color:#edf1f3;font:500 24px/1.4 "Red Hat Text";-webkit-font-smoothing:antialiased;padding:56px 64px;display:grid;grid-template-columns:1fr 420px;grid-template-rows:auto 1fr auto;gap:0 56px;overflow:hidden}
+.brand{grid-column:1/3;display:flex;align-items:center;gap:16px;font:800 28px/1 "Red Hat Display"}
+.brand svg{width:44px;height:44px}
+.brand span{font:500 20px/1 "Red Hat Text";color:#b3bdc4;margin-left:6px}
+.l{align-self:center}
+h1{font:850 68px/1.02 "Red Hat Display";letter-spacing:-.035em}
+.sub{margin-top:24px;font-size:27px;color:#b3bdc4;max-width:20em}
+.r{align-self:center;background:#1a1e22;border:1px solid #343c43;border-radius:14px;padding:28px 30px}
+.r h2{font:600 17px/1 "Red Hat Mono";color:#8f9aa3;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline}
+.r h2 b{font:850 44px/1 "Red Hat Display";letter-spacing:-.02em;text-transform:none}
+.bar{height:26px;border-radius:5px;margin:14px 0 26px}
+.bad b{color:#f08a9b}.bad .bar{background:repeating-linear-gradient(135deg,#e0647a 0 2px,transparent 2px 7px);box-shadow:inset 0 0 0 1px #e0647a}
+.good b{color:#4cc7ab}.good .bar{background:#14a085}
+.r p{font-size:19px;color:#b3bdc4;border-top:1px solid #343c43;padding-top:18px}
+.r p b{color:#edf1f3}
+.foot{grid-column:1/3;display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #343c43;padding-top:22px;font-size:21px;color:#b3bdc4}
+.foot b{color:#edf1f3;font-weight:700}
+.foot span:last-child{font:500 19px/1 "Red Hat Mono";color:#8f9aa3}
+</style></head><body>
+<div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#23292e"/><rect x="5" y="7" width="6" height="4" fill="#d08a10"/><rect x="12" y="7" width="15" height="4" fill="#14a085"/><rect x="9" y="14" width="6" height="4" fill="#d08a10"/><rect x="16" y="14" width="11" height="4" fill="#14a085"/><rect x="13" y="21" width="6" height="4" fill="#d08a10"/><rect x="20" y="21" width="7" height="4" fill="#14a085"/></svg>Token to Fleet<span>by Rajneesh Sharma</span></div>
+<div class="l"><h1>Learn what happens after you press send.</h1><p class="sub">A free, hands-on course in LLM inference and serving.</p></div>
+<div class="r"><div class="bad"><h2>Before <b>0%</b></h2><div class="bar"></div></div><div class="good"><h2>After two fixes <b>100%</b></h2><div class="bar"></div></div><p>People answered on time. <b>Same four GPUs, half the cost.</b></p></div>
+<div class="foot"><span><b>40</b> ideas · <b>8</b> levels · <b>12</b> labs · runs in your browser</span><span>rajneeshksharma.github.io/token-to-fleet</span></div>
+</body></html>
