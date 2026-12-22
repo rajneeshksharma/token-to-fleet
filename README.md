@@ -1,12 +1,12 @@
 # Token to Fleet
 
-**Learn what happens after you press send.** A free, hands-on course in serving large language models, where you break and fix a simulated server in your browser.
+**Learn what happens after you press send.** A free, hands-on course in LLM inference and serving, where you break and fix a simulated server in your browser. It covers tokens, KV cache, batching, quantization, vLLM tuning, autoscaling and GPU fleet design.
 
 Made by **Rajneesh Sharma**.
 
 **Live site: https://rajneeshksharma.github.io/token-to-fleet/**
 
-[How to run it yourself](https://rajneeshksharma.github.io/token-to-fleet/how-to-run.html)
+[Read all 40 LLM inference concepts as plain pages](https://rajneeshksharma.github.io/token-to-fleet/learn/) · [How to run it yourself](https://rajneeshksharma.github.io/token-to-fleet/how-to-run.html)
 
 [![The first page: a simulated server before and after two fixes](docs/first-page.png)](https://rajneeshksharma.github.io/token-to-fleet/)
 
@@ -22,7 +22,7 @@ So this is a practice ground in a browser tab. In the first example, two setting
 
 | Part | What you do there |
 |---|---|
-| **Learn** | 40 ideas in 8 levels. Each has a plain meaning, an everyday picture, the trade-off, real numbers and a "How to master it" section |
+| **Learn** | 40 ideas in 8 levels. Each has a plain meaning, an everyday picture, the trade-off, real numbers and a "How to master it" section. Every idea also has [a page of its own](https://rajneeshksharma.github.io/token-to-fleet/learn/) |
 | **Labs** | 12 experiments with goals that tick themselves |
 | **Playground** | A simulated service. Change the model, GPUs and engine settings, or solve 6 incidents under a budget |
 | **Recall** | 36 production scenarios, spaced flashcards and number drills |
@@ -63,10 +63,10 @@ More options are on the [how to run it](https://rajneeshksharma.github.io/token-
 
 ## Change it
 
-Edit the files in `src/`, not `index.html`. You need Node.js 20 or newer and no packages.
+Edit the files in `src/`, not `index.html` or `learn/`. Both are rebuilt from `src/`. You need Node.js 20 or newer and no packages.
 
 ```bash
-node build.js   # rebuild index.html
+node build.js   # rebuild index.html, learn/, sitemap.xml and robots.txt
 npm test        # check the content and the simulator
 ```
 
