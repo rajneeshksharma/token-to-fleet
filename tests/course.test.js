@@ -173,3 +173,10 @@ test('text keeps a contrast of at least 4.5 to 1 in both themes', () => {
   const pairs = [...['ink', 'ink2', 'ink3', 'good', 'bad'].flatMap(f => ['bg', 'surf', 'rise'].map(b => [f, b])), ...['wt', 'kv', 'pre', 'dec'].map(b => ['onfill', b]), ['bg', 'ink'], ['ink', 'line2']];
   for (const [name, t] of [['dark', dark], ['light', light]]) for (const [f, b] of pairs) assert.ok(ratio(t[f], t[b]) >= 4.5, `${name}: --${f} on --${b} is ${ratio(t[f], t[b]).toFixed(2)} to 1`);
 });
+test('routing lab: spreading the big customer hides thrash behind the overall hit rate', () => {
+  const { routeSim } = new Function(['data_concepts_core.js', 'data_concepts.js', 'ui.js', 'engine.js', 'labs.js'].map(read).join('\n') + ';return {routeSim}')();
+  const eager = routeSim('kv', 0, 60, 80), middle = routeSim('kv', 1, 60, 80), pinned = routeSim('kv', 6, 60, 80);
+  assert.ok(eager.hit > 0.6 && eager.other < 0.25, `overall ${eager.hit}, other customers ${eager.other}`);
+  assert.ok(middle.other > eager.other + 0.3, 'a middle weight keeps the other customers warm');
+  assert.ok(pinned.other > middle.other && pinned.busy > 0.6, 'pinning keeps caches and makes a hotspot');
+});
