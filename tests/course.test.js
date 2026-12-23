@@ -109,3 +109,52 @@ test('every idea names its sources, and its server commands are real commands', 
   });
   assert.ok(CONCEPTS.filter(c => c.cfg).length >= 30, 'most ideas show a command');
 });
+test('every copyable flag is one found on the vLLM reference, and none is cut short', () => {
+  // Read on https://docs.vllm.ai/en/latest/cli/serve/ and /cli/bench/serve/ on 23 December 2026. Add a flag here only after finding it there.
+  const KNOWN = new Set(['--dtype', '--max-num-seqs', '--max-model-len', '--max-num-batched-tokens', '--gpu-memory-utilization', '--kv-cache-dtype', '--enable-prefix-caching', '--disable-prefix-caching', '--enable-chunked-prefill', '--disable-chunked-prefill', '--long-prefill-token-threshold', '--tensor-parallel-size', '--pipeline-parallel-size', '--data-parallel-size', '--enable-expert-parallel', '--enable-eplb', '--spec-method', '--spec-model', '--spec-tokens', '--enable-mfu-metrics', '--kv-offloading-size', '--kv-offloading-backend', '--scheduling-policy', '--max-num-queued-reqs', '--enable-sleep-mode', '--structured-outputs-config', '--enable-lora', '--max-loras', '--max-cpu-loras', '--max-lora-rank', '--lora-modules', '--kv-cache-metrics', '--limit-mm-per-prompt', '--mm-processor-cache-gb', '--backend', '--model', '--endpoint', '--dataset-name', '--dataset-path', '--num-prompts', '--request-rate', '--burstiness']);
+  const { command, INC } = new Function(['data_concepts_core.js', 'data_concepts.js', 'data_quiz.js', 'ui.js', 'engine.js', 'play.js'].map(read).join('\n') + ';return {command,INC}')();
+  const on = { ...DEFAULT_CFG, kv8: true, spec: true, disagg: true, replicas: 2 };
+  const all = [...CONCEPTS.filter(c => c.cfg).map(c => [c.title, c.cfg]), ...INC.map(i => [i.name, command({ ...DEFAULT_CFG, ...i.cfg })]), ['every switch on', command(on)], ['every switch off', command({ ...DEFAULT_CFG, chunked: false, cache: false })]];
+  all.forEach(([name, cmd]) => {
+    (cmd.replace(/^#.*$/gm, '').match(/--[a-z][a-z0-9-]*/g) || []).forEach(f => assert.ok(KNOWN.has(f), `${name}: ${f} is not on the checked list`));
+    for (const m of cmd.matchAll(/--(max-num-batched-tokens|max-model-len) (\d+)/g)) assert.strictEqual(+m[2] % 256, 0, `${name}: ${m[0]} is not a whole number of 256 tokens`);
+  });
+  assert.match(command(DEFAULT_CFG), /--enable-chunked-prefill/, 'the command says so when chunked prefill is on');
+  assert.match(command({ ...DEFAULT_CFG, chunked: false }), /--disable-chunked-prefill/);
+});
+test('the stuttering incident explains why slicing alone is not enough', () => {
+  const { INC } = new Function(['data_concepts_core.js', 'data_concepts.js', 'data_quiz.js', 'ui.js', 'engine.js', 'play.js'].map(read).join('\n') + ';return {INC}')();
+  const inc = INC.find(i => i.id === 'stutter'), solved = r => inc.goals.every(g => g[1](r)), run = o => { const c = { ...DEFAULT_CFG, ...inc.cfg, ...o }; return [c, simulate(c)]; };
+  assert.strictEqual(inc.hint(...run({})), '', 'no hint before the obvious fix is tried');
+  const [c, r] = run({ chunked: true });
+  assert.ok(!solved(r), 'chunked prefill alone leaves the pause too long');
+  assert.match(inc.hint(c, r), /Lower the token budget/);
+  const [c2, r2] = run({ chunked: true, budget: c.budget / 2 });
+  assert.ok(solved(r2), 'following the hint solves it');
+  assert.strictEqual(inc.hint(c2, r2), '');
+});
+test('recall asks only about mastered ideas unless a diagnostic is chosen', () => {
+  const { quizPool } = new Function(['data_concepts_core.js', 'data_concepts.js', 'data_quiz.js', 'recall.js'].map(read).join('\n') + ';return {quizPool}')();
+  assert.deepStrictEqual(quizPool([], 0, false), []);
+  const two = quizPool([1, 2], 0, false), half = CONCEPTS.slice(0, 20).map(c => c.id);
+  two.forEach(i => assert.ok(QUIZ[i].c.every(id => id <= 2)));
+  assert.ok(quizPool(half, 0, false).length > 5);
+  quizPool(half, 0, false).forEach(i => assert.ok(QUIZ[i].c.every(id => half.includes(id)), QUIZ[i].q));
+  assert.strictEqual(quizPool([], 0, true).length, QUIZ.length, 'a diagnostic covers everything');
+  assert.strictEqual(quizPool(CONCEPTS.map(c => c.id), 0, false).length, QUIZ.length);
+  quizPool([], 5, true).forEach(i => assert.ok(QUIZ[i].c.some(id => CONCEPTS[id - 1].level === 5)));
+});
+test('static pages follow the theme chosen in the course', () => {
+  const { pages, KEY } = require('../build.js'), out = pages();
+  assert.ok(read('app.js').includes(`const KEY='${KEY}'`));
+  const html = Object.keys(out).filter(f => f.endsWith('.html'));
+  html.forEach(f => { assert.ok(out[f].includes(`dataset.theme=JSON.parse(localStorage.getItem('${KEY}')).theme`), f); assert.ok(out[f].includes('aria-label="Switch between light and dark theme"'), f); });
+  assert.ok(fs.readFileSync(path.join(__dirname, '../how-to-run.html'), 'utf8').includes(`localStorage.getItem('${KEY}')`));
+});
+test('the first-page chart zooms in once every reply fits a shorter span', () => {
+  const { demoSpan, DEMO_SPAN } = new Function(read('data_concepts_core.js') + read('data_concepts.js') + read('ui.js') + read('home.js') + ';return {demoSpan,DEMO_SPAN}')();
+  assert.strictEqual(demoSpan([3, Infinity]), DEMO_SPAN, 'someone is still waiting');
+  assert.strictEqual(demoSpan([90, 100]), DEMO_SPAN);
+  assert.strictEqual(demoSpan([1, 3.5]), 4);
+  assert.strictEqual(demoSpan([1, 11]), 12);
+});

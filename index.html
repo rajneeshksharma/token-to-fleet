@@ -56,7 +56,7 @@ main{padding:36px 0 72px;min-height:70vh}
 .cell{display:block;height:26px;border:1px solid var(--line2);border-radius:4px;position:relative;overflow:hidden;text-decoration:none;font:600 12px/24px var(--text);text-align:center;color:var(--ink2)}
 .cell i{position:absolute;left:0;right:0;bottom:0;background:var(--ink3);opacity:.45} .cell span{position:relative}
 .cell.done{background:var(--ink);color:var(--bg);border-color:var(--ink)} .cell:hover{border-color:var(--ink);color:var(--ink)} .cell.done:hover{color:var(--bg)}
-.rung b{font:700 13px/1.25 var(--disp);margin-top:6px}
+.rung b{font:700 12px/1.25 var(--disp);margin-top:6px;min-height:3.75em;color:var(--ink2)} .rung b small{display:block;font:inherit;color:var(--ink3)}
 .key{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:44px}
 .key div{font-size:14px;line-height:1.45;color:var(--ink2)} .key b{display:block;color:var(--ink);font-size:15px}
 .sw{display:block;height:10px;border-radius:2px;margin-bottom:10px} .c-wt{background:var(--wt)} .c-kv{background:var(--kv)} .c-pre{background:var(--pre)} .c-dec{background:var(--dec)}
@@ -118,7 +118,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.45} th{
 .ps{margin-top:34px} .ps h2{font-size:19px;margin-bottom:4px} .ps>p{color:var(--ink2);font-size:15px;margin-bottom:14px}
 .inc{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 26px} .brief{background:var(--rise);border-radius:10px;padding:20px 24px;margin-bottom:26px} .brief h2{font-size:20px;margin-bottom:6px} .brief p{max-width:74ch;color:var(--ink2)} .brief .win{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:12px;font-weight:600}
 .adv{list-style:none;margin:0;padding:0} .adv li{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center;padding:11px 0;border-top:1px solid var(--line)} .adv li small{display:block;color:var(--ink2);font-size:14px;line-height:1.45}
-pre{margin:0;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:16px;font:500 13.5px/1.65 var(--mono);overflow-x:auto;white-space:pre}
+pre{margin:0;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:16px;font:500 13.5px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 canvas{display:block;width:100%}
 /* recall */
 .sub{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 30px} .q{max-width:800px} .q h2{font-size:23px;line-height:1.38;font-weight:700;letter-spacing:0}
@@ -471,7 +471,8 @@ const FIXES = {
   5:{ unit:'8K, 32K, 128K, up to 1M+ tokens (system + history + prompt + output must fit)' },
   7:{ improves:'Each new token only computes its own key and value, instead of re-running the whole conversation through the model every step.',
       unit:'Per token at 16-bit: about 70 KB (DeepSeek-V3, MLA), 328 KB (Llama 70B, GQA), 2.6 MB if a 70B used full multi-head attention' },
-  8:{ mathInternals:'Affine quantization maps a real weight w to an integer q = round(w / scale) + zero_point. FP8 runs natively on Hopper and Blackwell tensor cores, so it speeds up both memory traffic and maths. Weight-only 4-bit on Hopper only speeds up memory traffic: weights are expanded back to 16-bit before the multiply. Blackwell adds native FP4.' },
+  8:{ easyMeaning:'Rounding the AI’s long decimal numbers into shorter ones, so it is much smaller and faster. Quality usually drops only a little, but that depends on how the copy was calibrated, so test it on your own prompts.',
+      mathInternals:'Affine quantization maps a real weight w to an integer q = round(w / scale) + zero_point. FP8 runs natively on Hopper and Blackwell tensor cores, so it speeds up both memory traffic and maths. Weight-only 4-bit on Hopper only speeds up memory traffic: weights are expanded back to 16-bit before the multiply. Blackwell adds native FP4.' },
   12:{ unit:'Prefill: compute-bound (hundreds of FLOPs per byte read). Decode: memory-bound (roughly 1–16 FLOPs per byte at small batch)' },
   18:{ unit:'Score = prefix-hit benefit minus queue cost, per replica (llm-d and NVIDIA Dynamo both ship such routers)' },
 };
@@ -673,7 +674,7 @@ const REAL = {
 13:{src:[0,2],cfg:`vllm serve ${M70} \\\n  --enable-prefix-caching\n`+seen('vllm:prefix_cache_(hits|queries)')},
 14:{src:[12,0],cfg:`vllm serve ${M70} \\\n  --max-num-seqs 128\n`+seen('vllm:num_preemptions')},
 15:{src:[1,5],cfg:`vllm serve ${M70} \\\n  --tensor-parallel-size 4`},
-16:{src:[3,15],cfg:`vllm serve ${M70} \\\n  --speculative-config '{"method": "ngram", "num_speculative_tokens": 4, "prompt_lookup_min": 2, "prompt_lookup_max": 5}'`},
+16:{src:[3,15],cfg:`vllm serve ${M70} \\\n  --spec-method ngram \\\n  --spec-tokens 4`},
 17:{src:[17,4]},
 18:{src:[4,7]},
 19:{src:[5,6],cfg:`vllm serve deepseek-ai/DeepSeek-V3 \\\n  --data-parallel-size 8 \\\n  --enable-expert-parallel`},
@@ -684,8 +685,8 @@ const REAL = {
 24:{src:[21,13]},
 25:{src:[25,4],cfg:`# Size is in GiB.\nvllm serve ${M70} \\\n  --kv-offloading-size 64 \\\n  --kv-offloading-backend native`},
 26:{src:[23,2],cfg:`# The same metric as a P99 in Prometheus:\n# histogram_quantile(0.99, sum by (le) (rate(vllm:time_to_first_token_seconds_bucket[5m])))\n`+seen('vllm:(time_to_first_token|request_queue_time)_seconds')},
-27:{src:[26,8],cfg:`# A finite --request-rate sends requests as a Poisson process, which is an open-loop test.\nvllm bench serve \\\n  --backend vllm \\\n  --model ${M70} \\\n  --endpoint /v1/completions \\\n  --dataset-name sharegpt \\\n  --dataset-path <path to ShareGPT_V3_unfiltered_cleaned_split.json> \\\n  --num-prompts 1000 \\\n  --request-rate 4`},
-28:{src:[25,2],cfg:`# Requests beyond the queue limit get HTTP 503.\nvllm serve ${M70} \\\n  --scheduling-policy priority \\\n  --max-num-queued-reqs 200\n`+seen('vllm:num_requests_waiting')},
+27:{src:[26,8],cfg:`# With the default --burstiness 1, a finite --request-rate sends requests as a Poisson process, which is an open-loop test.\nvllm bench serve \\\n  --backend vllm \\\n  --model ${M70} \\\n  --endpoint /v1/completions \\\n  --dataset-name sharegpt \\\n  --dataset-path <path to ShareGPT_V3_unfiltered_cleaned_split.json> \\\n  --num-prompts 1000 \\\n  --request-rate 4`},
+28:{src:[25,2],cfg:`# The limit counts waiting and running requests. Beyond it, new requests get HTTP 503.\nvllm serve ${M70} \\\n  --scheduling-policy priority \\\n  --max-num-queued-reqs 200\n`+seen('vllm:num_requests_waiting')},
 29:{src:[25,4],cfg:`vllm serve ${M70} \\\n  --enable-sleep-mode\n`+seen('vllm:num_requests_waiting')},
 30:{src:[10,9]},
 31:{src:[25,7],cfg:`vllm serve ${M70} \\\n  --structured-outputs-config '{"backend": "auto"}'`},
@@ -694,7 +695,7 @@ const REAL = {
 34:{src:[25,7],cfg:`# The cache size is in GiB.\nvllm serve Qwen/Qwen2.5-VL-3B-Instruct \\\n  --limit-mm-per-prompt '{"image": 4}' \\\n  --mm-processor-cache-gb 8`},
 35:{src:[25,12],cfg:`vllm serve ${M70} \\\n  --max-model-len 131072 \\\n  --kv-cache-dtype fp8`},
 36:{src:[1,7],cfg:`vllm serve ${M70} \\\n  --pipeline-parallel-size 2 \\\n  --tensor-parallel-size 4`},
-37:{src:[3,16],cfg:`vllm serve ${M70} \\\n  --speculative-config '{"method": "eagle3", "num_speculative_tokens": 3, "model": "nvidia/Llama-3.3-70B-Instruct-Eagle3"}'`},
+37:{src:[3,16],cfg:`vllm serve ${M70} \\\n  --spec-method eagle3 \\\n  --spec-model nvidia/Llama-3.3-70B-Instruct-Eagle3 \\\n  --spec-tokens 3`},
 38:{src:[9,6]},
 39:{src:[5,6],cfg:`vllm serve deepseek-ai/DeepSeek-V3 \\\n  --data-parallel-size 8 \\\n  --enable-expert-parallel \\\n  --enable-eplb`},
 40:{src:[4,7],cfg:`vllm serve ${M70} \\\n  --tensor-parallel-size 4 \\\n  --max-model-len 16384 \\\n  --max-num-seqs 128 \\\n  --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.92 \\\n  --enable-prefix-caching`},
@@ -1467,7 +1468,8 @@ const INC=[
  { id:'oom', name:'Will not start', story:'A new team rented one H100 for a 70B model at FP16. The server exits before the first request.',
    cfg:{prompt:2048,out:512,rate:1.5,tp:1,replicas:1,prec:'fp16',maxSeqs:64,sla:2}, goals:[['It starts, with 90% on time',r=>r.good>=.9],['No more than 2 GPUs, still H100s',r=>r.gpus<=2&&r.cfg.gpu==='h100']], lesson:'Fitting the weights is the entry ticket. What you have left over decides how many people you can serve.' },
  { id:'stutter', name:'Stuttering streams', story:'Everyone is technically on time, yet people complain that text freezes mid-sentence whenever somebody uploads a report.',
-   cfg:{prompt:6144,out:400,rate:2,tp:4,replicas:1,prec:'fp8',chunked:false,maxSeqs:64,sla:3}, goals:[['Worst pauses under 60 ms',r=>r.gap99<=.06],['At least 95% on time',r=>r.good>=.95],['No more than 4 GPUs',r=>r.gpus<=4]], lesson:'The pause is one long read running alone. Slice it, then size the slice to the pause you can accept.' },
+   cfg:{prompt:6144,out:400,rate:2,tp:4,replicas:1,prec:'fp8',chunked:false,maxSeqs:64,sla:3}, goals:[['Worst pauses under 60 ms',r=>r.gap99<=.06],['At least 95% on time',r=>r.good>=.95],['No more than 4 GPUs',r=>r.gpus<=4]], lesson:'The pause is one long read running alone. Slice it, then size the slice to the pause you can accept.',
+   hint:(c,r)=>c.chunked&&!r.oom&&r.gap99>.06?`Slicing is on, but each step may still read up to ${n0(c.budget)} prompt tokens, and that takes about ${ms(r.gap99)}. Lower the token budget per step.`:'' },
  { id:'cfo', name:'The CFO calls', story:'Service is excellent and costs nearly $7 per million tokens. You have until Friday to bring it under $2 without hurting anyone.',
    cfg:{prompt:1024,out:256,rate:12,tp:8,replicas:2,prec:'fp16',maxSeqs:64,sla:2}, goals:[['Under $2.00 per million tokens',r=>r.costM<2],['At least 95% on time',r=>r.good>=.95]], lesson:'Sixteen GPUs at a fraction of their capacity. Halve the bytes, then shrink the fleet until the slack is only what bursts require.' },
  { id:'moe', name:'The big mixture model', story:'Product wants a 671B expert model. The spec sheet says 37B active parameters, so someone booked eight H100s.',
@@ -1488,7 +1490,7 @@ const PLAYSPEC=[
  {k:'replicas',type:'range',min:1,max:8,label:'Replicas',help:'Full copies that split the traffic'},
  {k:'price',type:'range',min:.5,max:16,step:.01,label:'Price per GPU-hour',help:'Starts at the December 2026 median on specialist clouds',fmt:usd},
  {type:'head',label:'Engine'},
- {k:'prec',type:'seg',label:'Weight precision',help:'Smaller numbers, less to carry',opts:[['fp16','FP16'],['fp8','FP8'],['int4','4-bit']]},
+ {k:'prec',type:'seg',label:'Weight precision',help:'Smaller numbers, less to carry. Check quality on your own prompts',opts:[['fp16','FP16'],['fp8','FP8'],['int4','4-bit']]},
  {k:'kv8',type:'tog',label:'8-bit KV cache',help:'Twice the users in the same memory'},
  {k:'maxSeqs',type:'steps',vals:[8,16,32,64,96,128,192,256,512],label:'Batch limit',help:'How many run at once, per replica'},
  {k:'chunked',type:'tog',label:'Chunked prefill',help:'Read long prompts in slices'},
@@ -1499,9 +1501,9 @@ const PLAYSPEC=[
  {k:'disagg',type:'tog',label:'Separate reading and writing pools',help:'Needs two or more replicas'},
 ];
 function command(c){ const m=MODELS[c.model],L=[`vllm serve ${m.hf}`]; if(c.tp>1&&!m.moe) L.push(`--tensor-parallel-size ${c.tp}`); if(m.moe) L.push(`--data-parallel-size ${c.tp}`,'--enable-expert-parallel','--enable-eplb');
-  L.push(`--max-model-len ${Math.ceil((c.prompt+c.out)*2.6/1024)*1024}`,`--max-num-seqs ${c.maxSeqs}`,`--max-num-batched-tokens ${c.budget}`); if(!c.chunked) L.push('--disable-chunked-prefill'); L.push(c.cache?'--enable-prefix-caching':'--disable-prefix-caching');
-  if(c.spec) L.push(`--speculative-config '{"method":"eagle3","model":"<draft head>","num_speculative_tokens":4}'`);
-  const N=[]; if(c.prec!=='fp16'&&!(m.moe&&c.prec==='fp8')) N.push(`# Point the model name at ${c.prec==='fp8'?'an FP8':'a 4-bit'} checkpoint of it.`); if(c.kv8) N.push('# 8-bit cache: set --kv-cache-dtype to a value your version lists.'); if(c.replicas>1) N.push(`# Run ${c.replicas} of these behind a ${c.route?'cache-aware router such as llm-d or Dynamo':'load balancer'}.`); if(c.disagg&&c.replicas>1) N.push('# Separate pools also need --kv-transfer-config on each side.');
+  L.push(`--max-model-len ${Math.ceil((c.prompt+c.out)*2.6/1024)*1024}`,`--max-num-seqs ${c.maxSeqs}`,`--max-num-batched-tokens ${c.budget}`); L.push(c.chunked?'--enable-chunked-prefill':'--disable-chunked-prefill'); if(c.kv8) L.push('--kv-cache-dtype fp8'); L.push(c.cache?'--enable-prefix-caching':'--disable-prefix-caching');
+  if(c.spec) L.push('--spec-method eagle3','--spec-model <draft head>','--spec-tokens 4');
+  const N=[]; if(c.prec!=='fp16'&&!(m.moe&&c.prec==='fp8')) N.push(`# Point the model name at ${c.prec==='fp8'?'an FP8':'a 4-bit'} checkpoint of it, and compare its answers with FP16 on your own prompts first.`); if(c.replicas>1) N.push(`# Run ${c.replicas} of these behind a ${c.route?'cache-aware router such as llm-d or Dynamo':'load balancer'}.`); if(c.disagg&&c.replicas>1) N.push('# Separate pools also need --kv-transfer-config on each side.');
   return (N.length?N.join('\n')+'\n':'')+L.join(' \\\n  '); }
 
 const PG={cfg:null,inc:'free',base:null,play:0};
@@ -1535,7 +1537,7 @@ function viewPlay(host,sub){
   ctl=controls($('#pc',host),PLAYSPEC,PG.cfg,k=>{ if(k==='gpu'){ PG.cfg.price=GPUS[PG.cfg.gpu].price; ctl.sync(); } run(); },locked);
   function run(){ const c=PG.cfg,r=simulate(c); if(!PG.base) PG.base=r; draw(c,r); clearTimeout(timer); timer=setTimeout(()=>{ if(document.contains(host)&&$('#padv',host)) heavy(c,r); },220); }
   function brief(r){ if(!inc.cfg){ $('.bf',host).innerHTML=''; return; } const ok=inc.goals.map(g=>!r.oom&&g[1](r)),win=ok.every(Boolean); if(win&&!S.inc[inc.id]){ S.inc[inc.id]=1; save(); toast('Incident solved: '+inc.name); $$('[data-i]',host).forEach(b=>{ if(b.dataset.i===inc.id) b.textContent='✓ '+inc.name; }); }
-    $('.bf',host).innerHTML=`<div class="brief"><h2>${inc.name}</h2><p>${inc.story}</p><div class="win">${inc.goals.map((g,i)=>`<span class="${ok[i]?'good':''}">${ok[i]?'✓':'○'} ${g[0]}</span>`).join('')}</div>${win?`<p style="margin-top:12px;color:var(--ink)"><b>Solved.</b> ${inc.lesson}</p>`:'<p class="small" style="margin-top:10px">Traffic, promise and price are fixed. Hardware and engine are yours to change.</p>'}</div>`; }
+    $('.bf',host).innerHTML=`<div class="brief"><h2>${inc.name}</h2><p>${inc.story}</p><div class="win">${inc.goals.map((g,i)=>`<span class="${ok[i]?'good':''}">${ok[i]?'✓':'○'} ${g[0]}</span>`).join('')}</div>${win?`<p style="margin-top:12px;color:var(--ink)"><b>Solved.</b> ${inc.lesson}</p>`:`<p class="small" style="margin-top:10px">Traffic, promise and price are fixed. Hardware and engine are yours to change.</p>${inc.hint&&inc.hint(PG.cfg,r)?`<p class="small" style="margin-top:8px;color:var(--ink)"><b>Hint.</b> ${inc.hint(PG.cfg,r)}</p>`:''}`}</div>`; }
   function draw(c,r){ brief(r); const b=PG.base,po=$('#po',host),sl=r.sla;
     const d=(x,y,f,up)=>{ if(!b||b===r||b.oom||r.oom||!isFinite(x)||!isFinite(y)||Math.abs(x-y)<=Math.abs(y)*.01) return ''; const better=up?x>y:x<y; return `<span class="${better?'good':'bad'}">was ${f(y)}</span>`; };
     let verdict,why; if(r.oom){ verdict='It does not start.'; why=r.kvRoomGB<=0?`The weights need ${gb(r.weightsGB)}. After reserves, ${c.tp} × ${GPUS[c.gpu].name} offers ${gb(r.kvRoomGB+r.weightsGB)}. Use lower precision, more GPUs per replica, or a larger GPU.`:`The weights fit, but the ${gb(r.kvRoomGB)} left cannot hold one typical request.`; }
@@ -1597,22 +1599,25 @@ function quizCard(host,qi,o={}){ // renders one question; o.done(correct,conf) a
     if(o.next){ const n=$('#qnext',host); n.onclick=()=>o.done(ok,conf); n.focus({preventScroll:true}); n.scrollIntoView({block:'nearest'}); } else if(o.done) o.done(ok,conf); });
   host._key=e=>{ if(pick===-1){ return; } const i=+e.key-1; if(i>=0&&i<4){ choose(opts[i]); e.preventDefault(); } };
 }
-const RC={ses:null,lvl:0,drill:null,flash:null};
+const RC={ses:null,lvl:0,all:false,drill:null,flash:null};
+// A scenario is yours once you have mastered every idea it draws on. Anything else is asked only in a diagnostic.
+const quizPool=(mastered,lvl,all)=>QUIZ.map((q,i)=>i).filter(i=>(!lvl||QUIZ[i].c.some(id=>CONCEPTS[id-1].level===lvl))&&(all||QUIZ[i].c.every(id=>mastered.includes(id))));
 const TABS=[['scenarios','Scenarios'],['cards','Flashcards'],['numbers','Number drills'],['progress','What you know']];
 function viewRecall(host,sub){ sub=TABS.some(t=>t[0]===sub)?sub:'scenarios'; const d=dueCards().length;
   host.innerHTML=`<h1 class="page">Recall</h1><p class="intro">Reading feels like learning. Pulling an answer out of your own head is what makes it stay.</p><div class="sub">${TABS.map(([k,l])=>`<a class="btn sm ${k===sub?'on':''}" ${k===sub?'aria-current="page"':''} href="#/recall/${k}">${l}${k==='cards'&&d?` (${d} due)`:''}</a>`).join('')}</div><div id="rb"></div>`;
   ({scenarios:rScen,cards:rCards,numbers:rNum,progress:rProg})[sub]($('#rb',host)); }
 
-function rScen(h){ const s=RC.ses; if(s&&s.i<s.list.length){ const q=s.list[s.i]; h.innerHTML=`<div class="row small muted" style="justify-content:space-between;max-width:800px;margin-bottom:8px"><span>Question ${s.i+1} of ${s.list.length}</span><button class="link" id="stop">End session</button></div><div class="prog"><i style="width:${s.i/s.list.length*100}%"></i></div><div id="qh"></div>`;
+function rScen(h){ const s=RC.ses; if(s&&s.i<s.list.length){ const q=s.list[s.i]; h.innerHTML=`<div class="row small muted" style="justify-content:space-between;max-width:800px;margin-bottom:8px"><span>${s.all?'Diagnostic, includes ideas you have not studied. ':''}Question ${s.i+1} of ${s.list.length}</span><button class="link" id="stop">End session</button></div><div class="prog"><i style="width:${s.i/s.list.length*100}%"></i></div><div id="qh"></div>`;
     $('#stop',h).onclick=()=>{ s.list=s.list.slice(0,s.res.length); s.i=s.list.length; rScen(h); };
     quizCard($('#qh',h),q,{next:s.i+1<s.list.length?'Next question':'See results',done:(ok,c)=>{ s.res.push([q,ok,c]); s.i++; rScen(h); window.scrollTo(0,0); }}); return; }
   if(s&&s.res.length){ const ok=s.res.filter(r=>r[1]).length,sw=s.res.filter(r=>!r[1]&&r[2]==='s').length,miss=[...new Set(s.res.filter(r=>!r[1]).flatMap(r=>QUIZ[r[0]].c))]; RC.ses=null;
     h.innerHTML=`<div class="q">${statsHTML([['Correct',`${ok} of ${s.res.length}`],['Sure but wrong',sw,sw?'fix these first':'well judged',sw?'bad':'']])}${miss.length?`<h2>Go back to these</h2><ul>${miss.map(id=>`<li><a href="#/learn/${id}">${id}. ${CONCEPTS[id-1].title}</a></li>`).join('')}</ul><p class="muted">Missed questions come up first in your next session.</p>`:'<h2>Nothing missed.</h2><p class="muted" style="margin-top:8px">Try a higher level, or solve an incident in the playground.</p>'}<div class="row" style="margin-top:22px"><button class="btn main" id="again">New session</button></div></div>`; $('#again',h).onclick=()=>rScen(h); return; }
-  const cnt=l=>QUIZ.map((q,i)=>i).filter(i=>!l||QUIZ[i].c.some(id=>CONCEPTS[id-1].level===l)); const wrong=QUIZ.map((q,i)=>i).filter(i=>S.quiz[i]&&S.quiz[i].last===false);
-  h.innerHTML=`<div class="q"><h2>Production problems, ten at a time</h2><p class="muted" style="margin:10px 0 24px">${QUIZ.length} scenarios across all eight levels, mixed on purpose. Questions you missed come first, then ones you have not seen. Every wrong option explains why it is wrong.</p><div class="lb" style="font-weight:600">Level</div><div class="seg" style="margin-bottom:24px" role="group" aria-label="Level">${['All',1,2,3,4,5,6,7,8].map((l,i)=>`<button data-l="${i}" aria-pressed="${RC.lvl===i}">${l}</button>`).join('')}</div><div class="row"><button class="btn main" id="go">Start ${Math.min(10,cnt(RC.lvl).length)} questions</button>${wrong.length?`<button class="btn" id="gw">Only my ${wrong.length} missed</button>`:''}</div></div>`;
+  const pool=quizPool(S.mastered,RC.lvl,RC.all),mine=quizPool(S.mastered,0,false).length; const wrong=QUIZ.map((q,i)=>i).filter(i=>S.quiz[i]&&S.quiz[i].last===false);
+  h.innerHTML=`<div class="q"><h2>Production problems, ten at a time</h2><p class="muted" style="margin:10px 0 24px">Questions you missed come first, then ones you have not seen. Every wrong option explains why it is wrong.</p><div class="lb" style="font-weight:600">Questions from</div><div class="seg" style="margin-bottom:8px" role="group" aria-label="Questions from"><button data-a="0" aria-pressed="${!RC.all}">Ideas I have mastered (${mine})</button><button data-a="1" aria-pressed="${RC.all}">Everything, as a diagnostic (${QUIZ.length})</button></div><p class="small muted" style="margin-bottom:24px">${RC.all?'A diagnostic asks about all 40 ideas, including ones you have not studied. Expect to miss some. It shows where to start.':'Only scenarios whose ideas you have all mastered. Many scenarios combine two or three ideas, so this list grows as you go.'}</p><div class="lb" style="font-weight:600">Level</div><div class="seg" style="margin-bottom:24px" role="group" aria-label="Level">${['All',1,2,3,4,5,6,7,8].map((l,i)=>`<button data-l="${i}" aria-pressed="${RC.lvl===i}">${l}</button>`).join('')}</div><div class="row"><button class="btn main" id="go" ${pool.length?'':'disabled'}>${RC.all?'Start a diagnostic of':'Start'} ${count(Math.min(10,pool.length),'question')}</button>${wrong.length?`<button class="btn" id="gw">Only my ${wrong.length} missed</button>`:''}</div>${pool.length?'':`<p class="small muted" style="margin-top:12px">${RC.all?'No scenario at this level.':`No scenario ${RC.lvl?'at this level ':''}is covered by the ideas you have mastered yet. <a href="#/learn">Master more ideas</a>, or choose the diagnostic.`}</p>`}</div>`;
+  $$('[data-a]',h).forEach(b=>b.onclick=()=>{ RC.all=b.dataset.a==='1'; rScen(h); });
   $$('[data-l]',h).forEach(b=>b.onclick=()=>{ RC.lvl=+b.dataset.l; rScen(h); });
-  const start=l=>{ RC.ses={list:l,i:0,res:[]}; rScen(h); window.scrollTo(0,0); };
-  $('#go',h).onclick=()=>{ const w=i=>{ const st=qStat(i); return (st.n===0?1:st.last===false?0:2+st.ok)+Math.random()*.9; }; const pickd=cnt(RC.lvl).map(i=>[w(i),i]).sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>x[1]); start(pickd.sort(()=>Math.random()-.5)); };
+  const start=(l,all)=>{ RC.ses={list:l,i:0,res:[],all}; rScen(h); window.scrollTo(0,0); };
+  $('#go',h).onclick=()=>{ const w=i=>{ const st=qStat(i); return (st.n===0?1:st.last===false?0:2+st.ok)+Math.random()*.9; }; const pickd=pool.map(i=>[w(i),i]).sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>x[1]); start(pickd.sort(()=>Math.random()-.5),RC.all); };
   if(wrong.length) $('#gw',h).onclick=()=>start(wrong.sort(()=>Math.random()-.5)); }
 
 function rCards(h){ let f=RC.flash; if(!f||f.i>=f.list.length){ const due=dueCards(),nw=newCards(),fin=f&&f.i>=f.list.length; RC.flash=null;
@@ -1653,12 +1658,14 @@ function rProg(h){ const c={s:[0,0],t:[0,0],g:[0,0]}; Object.values(S.quiz).forE
   ${over.length?`<h2>Marked mastered, not yet tested</h2><p>You ticked these yourself. A scenario or a card would confirm it.</p><p>${over.map(e=>`<a href="#/learn/${e.x.id}">${e.x.title}</a>`).join(', ')}</p>`:''}
   <h2>Your data</h2><p>Progress is stored only in this browser. Save a copy to move it to another device.</p><div class="row"><button class="btn" id="ex">Save a copy</button><button class="btn" id="im">Load a copy</button><input type="file" id="fi" accept=".json,application/json" hidden aria-label="Progress file"><button class="btn" id="rs">Reset progress</button></div></div>`;
   $('#ex',h).onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})); a.download='serving-progress.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
-  $('#im',h).onclick=()=>$('#fi',h).click(); $('#fi',h).onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=clean(JSON.parse(await f.text())); if(!d) throw 0; S=d; save(); toast('Progress loaded'); route(); }catch(_){ toast('That file is not a saved progress copy.'); } e.target.value=''; };
+  $('#im',h).onclick=()=>$('#fi',h).click(); $('#fi',h).onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=clean(JSON.parse(await f.text())); if(!d) throw 0; S=d; save(); route(); toast('Progress loaded'); }catch(_){ toast('That file is not a saved progress copy.'); } e.target.value=''; };
   $('#rs',h).onclick=()=>$('#rdlg').showModal(); }
 
 // The first page: what this is, why it exists, and a live demonstration.
 const DEMO_CFG={prompt:12288,out:256,rate:2,share:70,tp:4,replicas:1,maxSeqs:64,sla:3};
 const demo={cache:false,light:false};
+// The chart covers 108 seconds while anyone is still waiting, and zooms in once every reply fits a shorter span.
+const DEMO_SPAN=108, demoSpan=ends=>[4,8,12,20,40,60].find(s=>s>=Math.max(...ends)*1.05)||DEMO_SPAN;
 // The main button leads to the first idea not yet mastered, never to whichever page was opened last.
 const nextUp=mastered=>CONCEPTS.find(c=>!mastered.includes(c.id));
 function nextLink(short){ const c=nextUp(S.mastered); return c?`<a class="btn main" href="#/learn/${c.id}">${!S.mastered.length?'Start the first lesson':short?'Continue learning':`Continue with ${c.id}. ${c.title}`}</a>`:'<a class="btn main" href="#/recall/progress">All 40 mastered. Review what you know</a>'; }
@@ -1672,11 +1679,11 @@ function viewStart(host){ const m=S.mastered.length;
   <section class="two"><h2>Who it is for</h2><div class="scroll"><table><tr><th>If you are</th><th>You will be able to</th></tr>${[['A developer who calls AI APIs','Explain why some replies are slow, and write prompts that cost less'],['A backend, DevOps or ML engineer','Choose vLLM settings on purpose, read its metrics, and find the real bottleneck'],['A student or preparing for interviews','Size a service on paper and defend every number'],['A founder or team lead','Estimate GPUs and cost, and tell a good vendor answer from a bad one']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table><p class="small muted" style="margin-top:14px">No machine learning background is needed. Every idea begins in plain words, and the mathematics is there when you want it.</p></div></section>
   <section class="two"><h2>How you learn here</h2><div><ol class="how">${[['Read one idea','A plain meaning, an everyday picture, what you gain and what you pay.','#/learn','Learn: 40 ideas'],['Run the experiment','Move the controls and watch the server respond. Goals tick themselves.','#/labs','Labs: 12 experiments'],['Test yourself','Scenarios, number drills, and flashcards that come back before you forget them.','#/recall','Recall: 36 scenarios'],['Solve an incident','A service is failing. You have a budget and a target.','#/play','Playground: 6 incidents']].map(r=>`<li><h3>${r[0]}</h3><p>${r[1]}</p><a href="${r[2]}">${r[3]}</a></li>`).join('')}</ol><p class="small muted" style="margin-top:20px">The <a href="#/guide">Field guide</a> is the reference to keep open at work: a table from symptom to first fix, numbers to know, formulas and sources.</p></div></section>
   <section class="two"><h2>The path</h2><div>${ladder()}<p class="muted" style="margin:18px 0 36px">From what a token is, on the left, to designing a whole fleet of servers, on the right.${m?` You have mastered ${m} of 40.`:''}</p>${levelsHTML()}<p style="margin-top:28px">${nextLink(1)}</p></div></section>`;
-  controls($('#dc',host),[{k:'cache',type:'tog',label:'Remember repeated text',help:'70% of every document is the same template. Read it once and reuse it.'},{k:'light',type:'tog',label:'Use a lighter copy of the model',help:'Store its numbers in half the space, so there is half as much to move.'}],demo,draw);
+  controls($('#dc',host),[{k:'cache',type:'tog',label:'Remember repeated text',help:'70% of every document is the same template. Read it once and reuse it.'},{k:'light',type:'tog',label:'Use a lighter copy of the model',help:'Store its numbers in half the space, so there is half as much to move. Quality usually holds, but test it on your own prompts.'}],demo,draw);
   const run=(c,l)=>simulate({...DEFAULT_CFG,...DEMO_CFG,cache:c,prec:l?'fp8':'fp16'}), first=run(false,false);
-  function draw(){ const r=demo.cache||demo.light?run(demo.cache,demo.light):first,at=Math.floor(first.reqs.length*.55),q=r.reqs.slice(at,at+10),t0=q[0].arr,T=108,P=x=>clamp((x-t0)/T*100,0,100),both=demo.cache&&demo.light,g=Math.round(r.good*100);
+  function draw(){ const r=demo.cache||demo.light?run(demo.cache,demo.light):first,at=Math.floor(first.reqs.length*.55),q=r.reqs.slice(at,at+10),t0=q[0].arr,T=demoSpan(q.map(p=>p.end>0?p.end-t0:Infinity)),P=x=>clamp((x-t0)/T*100,0,100),both=demo.cache&&demo.light,g=Math.round(r.good*100);
     $('.st',host).innerHTML=statsHTML([['Answered on time',g+'%','of everyone, not only these ten',g>=90?'good':'bad'],['Typical wait for the first word',ms(r.ttft50)],['Cost per million tokens',usd(r.costM)]]);
-    $('.gantt',host).innerHTML=q.map(p=>{ const s=(a,b,c)=>b>a?`<i class="${c}" style="left:${P(a)}%;width:${Math.max(.25,P(b)-P(a))}%"></i>`:''; return `<div class="gt">${s(p.arr,p.start,'c-wait')}${s(p.start,p.first,'c-pre')}${s(p.first,p.end>0?p.end:t0+T,p.ok?'c-dec':'c-waste')}</div>`; }).join('')+'<div class="small muted num" style="display:flex;justify-content:space-between"><span>0 s</span><span>27 s</span><span>54 s</span><span>81 s</span><span>108 s</span></div>';
+    $('.gantt',host).innerHTML=q.map(p=>{ const s=(a,b,c)=>b>a?`<i class="${c}" style="left:${P(a)}%;width:${Math.max(.25,P(b)-P(a))}%"></i>`:''; return `<div class="gt">${s(p.arr,p.start,'c-wait')}${s(p.start,p.first,'c-pre')}${s(p.first,p.end>0?p.end:t0+T,p.ok?'c-dec':'c-waste')}</div>`; }).join('')+`<div class="small muted num" style="display:flex;justify-content:space-between">${[0,1,2,3,4].map(i=>`<span>${T*i/4} s</span>`).join('')}</div>${T<DEMO_SPAN?`<p class="small muted">Zoomed in. This chart now covers ${T} seconds. Before your changes it covered ${DEMO_SPAN}.</p>`:''}`;
     $('.say',host).innerHTML=both?'<b>Everybody is served, at half the cost.</b> No new hardware. You just used <a href="#/learn/13">prefix caching</a> and <a href="#/learn/8">quantization</a>, two of the forty ideas here.':demo.cache?`<b>Better, but ${100-g}% are still let down.</b> The server no longer re-reads the template. Each reply is still slower than promised.`:demo.light?`<b>A little better, and ${100-g}% are still let down.</b> Everything moves faster, but every document is still read from the start.`:'<b>Nobody is served in time.</b> People arrive faster than the server can finish them, so the line only grows.'; }
   draw();
   $('.demo',host).insertAdjacentHTML('beforeend','<p class="small muted" style="margin-top:16px">Simulated: a 70-billion-parameter model on four H100 GPUs, 12,000-token documents, two arriving each second. <a href="#/play/rag">Open this case in the playground</a> to change anything else.</p>'+assumptionsHTML()); }
@@ -1713,7 +1720,7 @@ function labHTML(l,h){ return `<div class="lab" data-lab="${l.id}"><${h}>${l.tit
 function mountLab(l,root){ const gs=$('.goals',root),done=()=>S.labs[l.id]||(S.labs[l.id]={}); const paint=()=>gs.innerHTML=l.goals.map(g=>`<li class="${done()[g[0]]?'ok':''}"><span>${g[1]}<span class="hint">${done()[g[0]]?'Done':g[2]}</span></span></li>`).join('');
   paint(); let ready=false; l.mount($('.mt',root),id=>{ if(!ready||done()[id]) return; done()[id]=1; save(); paint(); const n=Object.keys(done()).length; toast(n===l.goals.length?'All goals in this lab are done':'Goal reached: '+l.goals.find(g=>g[0]===id)[1]); }); ready=true; }
 
-function ladder(){ return `<div class="ladder" aria-label="Your progress by level">${LEVELS.map((L,i)=>`<div class="rung" style="margin-bottom:${i*14}px"><div class="cells">${CONCEPTS.filter(c=>c.level===L.n).map(c=>{ const m=S.mastered.includes(c.id),p=proof(c.id).score; return `<a class="cell ${m?'done':''}" href="#/learn/${c.id}" title="${c.title}${m?', mastered':p?`, ${Math.round(p*100)}% proven`:''}" aria-label="${c.id}. ${c.title}${m?', mastered':''}">${!m&&p?`<i style="height:${p*100}%"></i>`:''}<span>${c.id}</span></a>`; }).join('')}</div></div>`).join('')}</div>`; }
+function ladder(){ return `<div class="ladder" aria-label="Your progress by level">${LEVELS.map((L,i)=>`<div class="rung" style="margin-bottom:${i*14}px"><div class="cells">${CONCEPTS.filter(c=>c.level===L.n).map(c=>{ const m=S.mastered.includes(c.id),p=proof(c.id).score; return `<a class="cell ${m?'done':''}" href="#/learn/${c.id}" title="${c.title}${m?', mastered':p?`, ${Math.round(p*100)}% proven`:''}" aria-label="${c.id}. ${c.title}${m?', mastered':''}">${!m&&p?`<i style="height:${p*100}%"></i>`:''}<span>${c.id}</span></a>`; }).join('')}</div><b><small>Level ${L.n}</small>${L.name}</b></div>`).join('')}</div>`; }
 const levelsHTML=()=>`<div class="levels">${LEVELS.map(L=>`<section><h2>Level ${L.n}: ${L.name}<small>${L.aim}</small></h2><ol>${CONCEPTS.filter(c=>c.level===L.n).map(c=>`<li><a href="#/learn/${c.id}"><span>${c.id}</span>${c.title}${S.mastered.includes(c.id)?'<em>✓</em>':''}</a></li>`).join('')}</ol></section>`).join('')}</div>`;
 function viewHome(host){ const m=S.mastered.length,d=dueCards().length;
   host.innerHTML=`<div class="hero"><div><h1>Eight levels, forty ideas.</h1><p>Start at the beginning, or jump to what you need today. Each idea has a plain meaning, an experiment, and a way to check yourself.</p><div class="row">${nextLink()}${d?`<a class="btn" href="#/recall/cards">Review ${d} due card${d>1?'s':''}</a>`:'<a class="btn" href="#/play">Open the playground</a>'}</div></div><div>${ladder()}<p class="small muted" style="margin-top:14px">${m} of 40 mastered. A square fills as you complete its lab, answer its scenarios and remember its card. It turns solid when you answer its scenario correctly and say you are sure, or mark it yourself.</p></div></div>
@@ -1767,7 +1774,7 @@ function viewGuide(host){ const cl=a=>a.map(i=>`<a href="#/learn/${i}">${CONCEPT
 const VIEWS={home:viewStart,learn:(h,a)=>{ const i=+a; i>=1&&i<=40&&Number.isInteger(i)?viewConcept(h,i):viewHome(h); },labs:viewLabs,play:viewPlay,recall:viewRecall,guide:viewGuide,search:viewSearch};
 function head(){ $('#mast').textContent=`${S.mastered.length} of 40`; }
 const HOME_TITLE=document.title;
-function route(keep){ const [,v,a]=location.hash.split('/'); const k=VIEWS[v]?v:'home'; const h=$('#view'); h.innerHTML=''; delete h._key; VIEWS[k](h,a); $$('.nav a').forEach(x=>{ x.dataset.v===k?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'); }); head(); if(keep!==1) window.scrollTo(0,0); const t=$('h1',h)||$('h2',h); document.title=k==='home'?HOME_TITLE:(t?t.textContent+' | ':'')+'Token to Fleet'; }
+function route(keep){ const [,v,a]=location.hash.split('/'); const k=VIEWS[v]?v:'home'; const h=$('#view'); h.innerHTML=''; $('#toast').classList.remove('show'); delete h._key; VIEWS[k](h,a); $$('.nav a').forEach(x=>{ x.dataset.v===k?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'); }); head(); if(keep!==1) window.scrollTo(0,0); const t=$('h1',h)||$('h2',h); document.title=k==='home'?HOME_TITLE:(t?t.textContent+' | ':'')+'Token to Fleet'; }
 function theme(t){ document.documentElement.dataset.theme=t; $('#th').setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme'); if(PG.paint&&$('#pcv')) PG.paint(); }
 load(); theme(S.theme||'dark');
 $('#th').onclick=()=>{ S.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'; save(); theme(S.theme); };

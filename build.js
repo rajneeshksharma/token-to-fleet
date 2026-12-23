@@ -3,6 +3,10 @@ const fs = require('fs'), path = require('path');
 const src = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 const font = (name, file, weights) => `@font-face{font-family:"${name}";font-weight:${weights};font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, 'src/fonts', file)).toString('base64')}) format("woff2")}`;
 const SITE = 'https://rajneeshksharma.github.io/token-to-fleet/';
+// The static pages follow the theme chosen in the course, which is kept under this key in the reader's browser.
+const KEY = src('app.js').match(/const KEY='([^']+)'/)[1];
+const THEME = `<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('${KEY}')).theme||'dark'}catch(e){}</script>`;
+const FLIP = `var d=document.documentElement,s;try{s=JSON.parse(localStorage.getItem('${KEY}'))}catch(e){}s=s&&s.v===3?s:{v:3};s.theme=d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('${KEY}',JSON.stringify(s))}catch(e){}`;
 const ORDER = ['data_concepts_core.js', 'data_concepts.js', 'data_quiz.js', 'ui.js', 'engine.js', 'labs.js', 'play.js', 'recall.js', 'home.js', 'search.js', 'app.js'];
 
 function build() {
@@ -37,9 +41,10 @@ function page(file, title, desc, body, esc) {
 @font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
 </style>
 <link rel="stylesheet" href="../src/style.css">
+${THEME}
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a><button class="btn sm" aria-label="Switch between light and dark theme" onclick="${FLIP}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button></div></div></header>
 <main><div class="wrap">${body}</div></main>
 <footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
 </body>
@@ -90,4 +95,4 @@ if (require.main === module) {
   for (const f in out) { fs.mkdirSync(path.dirname(path.join(__dirname, f)), { recursive: true }); fs.writeFileSync(path.join(__dirname, f), out[f]); }
   console.log(`index.html written, ${(out['index.html'].length / 1024).toFixed(0)} KB, plus ${Object.keys(out).length - 1} search files`);
 }
-module.exports = { build, pages, ORDER, SITE };
+module.exports = { build, pages, ORDER, SITE, KEY };

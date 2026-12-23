@@ -7,7 +7,8 @@ const INC=[
  { id:'oom', name:'Will not start', story:'A new team rented one H100 for a 70B model at FP16. The server exits before the first request.',
    cfg:{prompt:2048,out:512,rate:1.5,tp:1,replicas:1,prec:'fp16',maxSeqs:64,sla:2}, goals:[['It starts, with 90% on time',r=>r.good>=.9],['No more than 2 GPUs, still H100s',r=>r.gpus<=2&&r.cfg.gpu==='h100']], lesson:'Fitting the weights is the entry ticket. What you have left over decides how many people you can serve.' },
  { id:'stutter', name:'Stuttering streams', story:'Everyone is technically on time, yet people complain that text freezes mid-sentence whenever somebody uploads a report.',
-   cfg:{prompt:6144,out:400,rate:2,tp:4,replicas:1,prec:'fp8',chunked:false,maxSeqs:64,sla:3}, goals:[['Worst pauses under 60 ms',r=>r.gap99<=.06],['At least 95% on time',r=>r.good>=.95],['No more than 4 GPUs',r=>r.gpus<=4]], lesson:'The pause is one long read running alone. Slice it, then size the slice to the pause you can accept.' },
+   cfg:{prompt:6144,out:400,rate:2,tp:4,replicas:1,prec:'fp8',chunked:false,maxSeqs:64,sla:3}, goals:[['Worst pauses under 60 ms',r=>r.gap99<=.06],['At least 95% on time',r=>r.good>=.95],['No more than 4 GPUs',r=>r.gpus<=4]], lesson:'The pause is one long read running alone. Slice it, then size the slice to the pause you can accept.',
+   hint:(c,r)=>c.chunked&&!r.oom&&r.gap99>.06?`Slicing is on, but each step may still read up to ${n0(c.budget)} prompt tokens, and that takes about ${ms(r.gap99)}. Lower the token budget per step.`:'' },
  { id:'cfo', name:'The CFO calls', story:'Service is excellent and costs nearly $7 per million tokens. You have until Friday to bring it under $2 without hurting anyone.',
    cfg:{prompt:1024,out:256,rate:12,tp:8,replicas:2,prec:'fp16',maxSeqs:64,sla:2}, goals:[['Under $2.00 per million tokens',r=>r.costM<2],['At least 95% on time',r=>r.good>=.95]], lesson:'Sixteen GPUs at a fraction of their capacity. Halve the bytes, then shrink the fleet until the slack is only what bursts require.' },
  { id:'moe', name:'The big mixture model', story:'Product wants a 671B expert model. The spec sheet says 37B active parameters, so someone booked eight H100s.',
@@ -28,7 +29,7 @@ const PLAYSPEC=[
  {k:'replicas',type:'range',min:1,max:8,label:'Replicas',help:'Full copies that split the traffic'},
  {k:'price',type:'range',min:.5,max:16,step:.01,label:'Price per GPU-hour',help:'Starts at the December 2026 median on specialist clouds',fmt:usd},
  {type:'head',label:'Engine'},
- {k:'prec',type:'seg',label:'Weight precision',help:'Smaller numbers, less to carry',opts:[['fp16','FP16'],['fp8','FP8'],['int4','4-bit']]},
+ {k:'prec',type:'seg',label:'Weight precision',help:'Smaller numbers, less to carry. Check quality on your own prompts',opts:[['fp16','FP16'],['fp8','FP8'],['int4','4-bit']]},
  {k:'kv8',type:'tog',label:'8-bit KV cache',help:'Twice the users in the same memory'},
  {k:'maxSeqs',type:'steps',vals:[8,16,32,64,96,128,192,256,512],label:'Batch limit',help:'How many run at once, per replica'},
  {k:'chunked',type:'tog',label:'Chunked prefill',help:'Read long prompts in slices'},
@@ -39,9 +40,9 @@ const PLAYSPEC=[
  {k:'disagg',type:'tog',label:'Separate reading and writing pools',help:'Needs two or more replicas'},
 ];
 function command(c){ const m=MODELS[c.model],L=[`vllm serve ${m.hf}`]; if(c.tp>1&&!m.moe) L.push(`--tensor-parallel-size ${c.tp}`); if(m.moe) L.push(`--data-parallel-size ${c.tp}`,'--enable-expert-parallel','--enable-eplb');
-  L.push(`--max-model-len ${Math.ceil((c.prompt+c.out)*2.6/1024)*1024}`,`--max-num-seqs ${c.maxSeqs}`,`--max-num-batched-tokens ${c.budget}`); if(!c.chunked) L.push('--disable-chunked-prefill'); L.push(c.cache?'--enable-prefix-caching':'--disable-prefix-caching');
-  if(c.spec) L.push(`--speculative-config '{"method":"eagle3","model":"<draft head>","num_speculative_tokens":4}'`);
-  const N=[]; if(c.prec!=='fp16'&&!(m.moe&&c.prec==='fp8')) N.push(`# Point the model name at ${c.prec==='fp8'?'an FP8':'a 4-bit'} checkpoint of it.`); if(c.kv8) N.push('# 8-bit cache: set --kv-cache-dtype to a value your version lists.'); if(c.replicas>1) N.push(`# Run ${c.replicas} of these behind a ${c.route?'cache-aware router such as llm-d or Dynamo':'load balancer'}.`); if(c.disagg&&c.replicas>1) N.push('# Separate pools also need --kv-transfer-config on each side.');
+  L.push(`--max-model-len ${Math.ceil((c.prompt+c.out)*2.6/1024)*1024}`,`--max-num-seqs ${c.maxSeqs}`,`--max-num-batched-tokens ${c.budget}`); L.push(c.chunked?'--enable-chunked-prefill':'--disable-chunked-prefill'); if(c.kv8) L.push('--kv-cache-dtype fp8'); L.push(c.cache?'--enable-prefix-caching':'--disable-prefix-caching');
+  if(c.spec) L.push('--spec-method eagle3','--spec-model <draft head>','--spec-tokens 4');
+  const N=[]; if(c.prec!=='fp16'&&!(m.moe&&c.prec==='fp8')) N.push(`# Point the model name at ${c.prec==='fp8'?'an FP8':'a 4-bit'} checkpoint of it, and compare its answers with FP16 on your own prompts first.`); if(c.replicas>1) N.push(`# Run ${c.replicas} of these behind a ${c.route?'cache-aware router such as llm-d or Dynamo':'load balancer'}.`); if(c.disagg&&c.replicas>1) N.push('# Separate pools also need --kv-transfer-config on each side.');
   return (N.length?N.join('\n')+'\n':'')+L.join(' \\\n  '); }
 
 const PG={cfg:null,inc:'free',base:null,play:0};
@@ -75,7 +76,7 @@ function viewPlay(host,sub){
   ctl=controls($('#pc',host),PLAYSPEC,PG.cfg,k=>{ if(k==='gpu'){ PG.cfg.price=GPUS[PG.cfg.gpu].price; ctl.sync(); } run(); },locked);
   function run(){ const c=PG.cfg,r=simulate(c); if(!PG.base) PG.base=r; draw(c,r); clearTimeout(timer); timer=setTimeout(()=>{ if(document.contains(host)&&$('#padv',host)) heavy(c,r); },220); }
   function brief(r){ if(!inc.cfg){ $('.bf',host).innerHTML=''; return; } const ok=inc.goals.map(g=>!r.oom&&g[1](r)),win=ok.every(Boolean); if(win&&!S.inc[inc.id]){ S.inc[inc.id]=1; save(); toast('Incident solved: '+inc.name); $$('[data-i]',host).forEach(b=>{ if(b.dataset.i===inc.id) b.textContent='✓ '+inc.name; }); }
-    $('.bf',host).innerHTML=`<div class="brief"><h2>${inc.name}</h2><p>${inc.story}</p><div class="win">${inc.goals.map((g,i)=>`<span class="${ok[i]?'good':''}">${ok[i]?'✓':'○'} ${g[0]}</span>`).join('')}</div>${win?`<p style="margin-top:12px;color:var(--ink)"><b>Solved.</b> ${inc.lesson}</p>`:'<p class="small" style="margin-top:10px">Traffic, promise and price are fixed. Hardware and engine are yours to change.</p>'}</div>`; }
+    $('.bf',host).innerHTML=`<div class="brief"><h2>${inc.name}</h2><p>${inc.story}</p><div class="win">${inc.goals.map((g,i)=>`<span class="${ok[i]?'good':''}">${ok[i]?'✓':'○'} ${g[0]}</span>`).join('')}</div>${win?`<p style="margin-top:12px;color:var(--ink)"><b>Solved.</b> ${inc.lesson}</p>`:`<p class="small" style="margin-top:10px">Traffic, promise and price are fixed. Hardware and engine are yours to change.</p>${inc.hint&&inc.hint(PG.cfg,r)?`<p class="small" style="margin-top:8px;color:var(--ink)"><b>Hint.</b> ${inc.hint(PG.cfg,r)}</p>`:''}`}</div>`; }
   function draw(c,r){ brief(r); const b=PG.base,po=$('#po',host),sl=r.sla;
     const d=(x,y,f,up)=>{ if(!b||b===r||b.oom||r.oom||!isFinite(x)||!isFinite(y)||Math.abs(x-y)<=Math.abs(y)*.01) return ''; const better=up?x>y:x<y; return `<span class="${better?'good':'bad'}">was ${f(y)}</span>`; };
     let verdict,why; if(r.oom){ verdict='It does not start.'; why=r.kvRoomGB<=0?`The weights need ${gb(r.weightsGB)}. After reserves, ${c.tp} × ${GPUS[c.gpu].name} offers ${gb(r.kvRoomGB+r.weightsGB)}. Use lower precision, more GPUs per replica, or a larger GPU.`:`The weights fit, but the ${gb(r.kvRoomGB)} left cannot hold one typical request.`; }

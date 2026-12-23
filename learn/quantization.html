@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What is quantization in an LLM? | Token to Fleet</title>
-<meta name="description" content="Shrinking the AI’s brain file by rounding off long decimal numbers into shorter numbers—making the AI much smaller and faster with barely any drop in quality.">
+<meta name="description" content="Rounding the AI’s long decimal numbers into shorter ones, so it is much smaller and faster. Quality usually drops only a little, but that depends on how the copy was calibrated, so test it on your own prompts.">
 <meta name="author" content="Rajneesh Sharma">
 <link rel="canonical" href="https://rajneeshksharma.github.io/token-to-fleet/learn/quantization.html">
 <meta property="og:title" content="What is quantization in an LLM?">
-<meta property="og:description" content="Shrinking the AI’s brain file by rounding off long decimal numbers into shorter numbers—making the AI much smaller and faster with barely any drop in quality.">
+<meta property="og:description" content="Rounding the AI’s long decimal numbers into shorter ones, so it is much smaller and faster. Quality usually drops only a little, but that depends on how the copy was calibrated, so test it on your own prompts.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajneeshksharma.github.io/token-to-fleet/learn/quantization.html">
 <meta property="og:image" content="https://rajneeshksharma.github.io/token-to-fleet/docs/share-card.png">
@@ -21,12 +21,13 @@
 @font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
 </style>
 <link rel="stylesheet" href="../src/style.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('rks_serving_v3')).theme||'dark'}catch(e){}</script>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a><button class="btn sm" aria-label="Switch between light and dark theme" onclick="var d=document.documentElement,s;try{s=JSON.parse(localStorage.getItem('rks_serving_v3'))}catch(e){}s=s&&s.v===3?s:{v:3};s.theme=d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('rks_serving_v3',JSON.stringify(s))}catch(e){}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
 <div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 2: Medium / Quantization</p><h1>What is quantization in an LLM?</h1></div></div>
-<p class="lead">Shrinking the AI’s brain file by rounding off long decimal numbers into shorter numbers—making the AI much smaller and faster with barely any drop in quality.</p>
+<p class="lead">Rounding the AI’s long decimal numbers into shorter ones, so it is much smaller and faster. Quality usually drops only a little, but that depends on how the copy was calibrated, so test it on your own prompts.</p>
 <div class="pair"><div><h2>Picture it</h2><p>Like saving a RAW studio photo as a crisp high-quality JPEG: to the human eye it looks nearly identical, yet it takes a quarter of the storage and loads 3× faster.</p></div><div><h2>What the system does</h2><p>Quantization compresses model weights (and often the KV cache) from high-precision 16-bit numbers into compact 8-bit or 4-bit numbers.</p></div></div>
 <div class="pair trade"><div><h2>You gain</h2><p>Slashes VRAM footprint by 2×–4× (fitting huge models on fewer GPUs) and speeds up memory-bound token generation.</p></div><div><h2>You pay</h2><p>Aggressive quantization (especially naive INT4) can subtly degrade accuracy on brittle math, coding, or rare-fact tasks.</p></div></div>
 <div class="fact"><b>In numbers</b><span>FP16/BF16 (16-bit) → FP8/INT8 (8-bit) → INT4/AWQ/FP4 (4-bit); ~2× to 4× compression</span></div>

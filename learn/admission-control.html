@@ -21,9 +21,10 @@
 @font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../src/fonts/red-hat-mono.woff2) format("woff2")}
 </style>
 <link rel="stylesheet" href="../src/style.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('rks_serving_v3')).theme||'dark'}catch(e){}</script>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a></div></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a><button class="btn sm" aria-label="Switch between light and dark theme" onclick="var d=document.documentElement,s;try{s=JSON.parse(localStorage.getItem('rks_serving_v3'))}catch(e){}s=s&&s.v===3?s:{v:3};s.theme=d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('rks_serving_v3',JSON.stringify(s))}catch(e){}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button></div></div></header>
 <main><div class="wrap"><article style="max-width:860px">
 <div class="chead"><div><p class="muted"><a href="./">LLM serving concepts</a> / Level 6: Production operator / Admission control</p><h1>What is admission control in LLM serving?</h1></div></div>
 <p class="lead">A polite doorman. When the place is full, it is kinder to say “try again in a moment” than to let everyone in and serve nobody well.</p>
@@ -32,7 +33,7 @@
 <div class="fact"><b>In numbers</b><span>Queue limit ≈ capacity in requests per second × the longest wait you will accept</span></div>
 <p><a class="btn main" href="../#/learn/28">Try Admission control in the interactive course</a></p>
 <section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd><code>--scheduling-policy priority</code>, plus <code>--max-num-queued-reqs</code> or <code>--max-num-queued-tokens</code>. Excess requests get HTTP 503.</dd><dt>Watch this</dt><dd><code>vllm:admission_rejections</code> and <code>vllm:num_requests_waiting</code>, side by side.</dd><dt>Common mistake</dt><dd>Retrying refused requests immediately. Clients must back off, or refusals turn into a storm.</dd><dt>Practise</dt><dd>In the load lab, set the rate 20% over capacity. Compare goodput with and without a queue limit.</dd></dl></section>
-<section class="master real"><h2>On a real vLLM server</h2><pre># Requests beyond the queue limit get HTTP 503.
+<section class="master real"><h2>On a real vLLM server</h2><pre># The limit counts waiting and running requests. Beyond it, new requests get HTTP 503.
 vllm serve meta-llama/Llama-3.3-70B-Instruct \
   --scheduling-policy priority \
   --max-num-queued-reqs 200

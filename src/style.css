@@ -34,7 +34,7 @@ main{padding:36px 0 72px;min-height:70vh}
 .cell{display:block;height:26px;border:1px solid var(--line2);border-radius:4px;position:relative;overflow:hidden;text-decoration:none;font:600 12px/24px var(--text);text-align:center;color:var(--ink2)}
 .cell i{position:absolute;left:0;right:0;bottom:0;background:var(--ink3);opacity:.45} .cell span{position:relative}
 .cell.done{background:var(--ink);color:var(--bg);border-color:var(--ink)} .cell:hover{border-color:var(--ink);color:var(--ink)} .cell.done:hover{color:var(--bg)}
-.rung b{font:700 13px/1.25 var(--disp);margin-top:6px}
+.rung b{font:700 12px/1.25 var(--disp);margin-top:6px;min-height:3.75em;color:var(--ink2)} .rung b small{display:block;font:inherit;color:var(--ink3)}
 .key{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:44px}
 .key div{font-size:14px;line-height:1.45;color:var(--ink2)} .key b{display:block;color:var(--ink);font-size:15px}
 .sw{display:block;height:10px;border-radius:2px;margin-bottom:10px} .c-wt{background:var(--wt)} .c-kv{background:var(--kv)} .c-pre{background:var(--pre)} .c-dec{background:var(--dec)}
@@ -96,7 +96,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.45} th{
 .ps{margin-top:34px} .ps h2{font-size:19px;margin-bottom:4px} .ps>p{color:var(--ink2);font-size:15px;margin-bottom:14px}
 .inc{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 26px} .brief{background:var(--rise);border-radius:10px;padding:20px 24px;margin-bottom:26px} .brief h2{font-size:20px;margin-bottom:6px} .brief p{max-width:74ch;color:var(--ink2)} .brief .win{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:12px;font-weight:600}
 .adv{list-style:none;margin:0;padding:0} .adv li{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center;padding:11px 0;border-top:1px solid var(--line)} .adv li small{display:block;color:var(--ink2);font-size:14px;line-height:1.45}
-pre{margin:0;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:16px;font:500 13.5px/1.65 var(--mono);overflow-x:auto;white-space:pre}
+pre{margin:0;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:16px;font:500 13.5px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 canvas{display:block;width:100%}
 /* recall */
 .sub{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 30px} .q{max-width:800px} .q h2{font-size:23px;line-height:1.38;font-weight:700;letter-spacing:0}
