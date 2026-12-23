@@ -36,10 +36,11 @@
 <section class="master real"><h2>On a real vLLM server</h2><pre>vllm serve meta-llama/Llama-3.3-70B-Instruct \
   --spec-method eagle3 \
   --spec-model nvidia/Llama-3.3-70B-Instruct-Eagle3 \
-  --spec-tokens 3</pre><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://docs.vllm.ai/en/latest/features/speculative_decoding/index.html" target="_blank" rel="noopener">vLLM: speculative decoding</a>: Methods and when each one helps</li><li><a href="https://arxiv.org/abs/2401.15077" target="_blank" rel="noopener">EAGLE (Li et al.)</a>: A draft head that reads the large model’s own features</li></ul></section>
+  --spec-tokens 3</pre><div class="row" style="margin-bottom:10px"><button class="btn sm" data-copy>Copy command</button></div><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://docs.vllm.ai/en/latest/features/speculative_decoding/index.html" target="_blank" rel="noopener">vLLM: speculative decoding</a>: Methods and when each one helps</li><li><a href="https://arxiv.org/abs/2401.15077" target="_blank" rel="noopener">EAGLE (Li et al.)</a>: A draft head that reads the large model’s own features</li></ul></section>
 <h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Speedup ≈ E[tokens per step] ÷ (1 + draft cost), where E = (1 − α^(K+1)) ÷ (1 − α). Moving α from 0.6 to 0.8 at K = 4 lifts E from 2.31 to 3.36. A cheaper drafter matters most when compute is nearly full.</p>
 <div class="pn"><a class="btn" href="pipeline-parallelism.html">Back: Pipeline parallelism</a><a class="btn main" href="fp8-and-fp4-formats.html">Next: FP8 and FP4 formats</a></div>
 </article></div></main>
 <footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+<script>document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)navigator.clipboard.writeText(b.closest('section').querySelector('pre').textContent).then(()=>b.textContent='Copied',()=>b.textContent='Copy was blocked. Select the text by hand.')})</script>
 </body>
 </html>

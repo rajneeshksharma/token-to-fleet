@@ -36,10 +36,11 @@
 <section class="master real"><h2>On a real vLLM server</h2><pre># The cache size is in GiB.
 vllm serve Qwen/Qwen2.5-VL-3B-Instruct \
   --limit-mm-per-prompt &#39;{&quot;image&quot;: 4}&#39; \
-  --mm-processor-cache-gb 8</pre><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://docs.vllm.ai/en/latest/cli/serve/" target="_blank" rel="noopener">vLLM: serve command reference</a>: Every flag of vllm serve, with defaults</li><li><a href="https://arxiv.org/pdf/2504.19720" target="_blank" rel="noopener">Survey: efficient LLM inference serving</a>: A map of the research</li></ul></section>
+  --mm-processor-cache-gb 8</pre><div class="row" style="margin-bottom:10px"><button class="btn sm" data-copy>Copy command</button></div><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://docs.vllm.ai/en/latest/cli/serve/" target="_blank" rel="noopener">vLLM: serve command reference</a>: Every flag of vllm serve, with defaults</li><li><a href="https://arxiv.org/pdf/2504.19720" target="_blank" rel="noopener">Survey: efficient LLM inference serving</a>: A map of the research</li></ul></section>
 <h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Tokens ≈ (H ÷ patch) · (W ÷ patch) ÷ merge². With patch 14 and merge 2, a 1,008 × 1,008 image gives 72 · 72 ÷ 4 = 1,296 tokens. Halving each side divides the count by four.</p>
 <div class="pn"><a class="btn" href="agent-and-reasoning-traffic.html">Back: Agent and reasoning traffic</a><a class="btn main" href="long-context-serving.html">Next: Long-context serving</a></div>
 </article></div></main>
 <footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+<script>document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)navigator.clipboard.writeText(b.closest('section').querySelector('pre').textContent).then(()=>b.textContent='Copied',()=>b.textContent='Copy was blocked. Select the text by hand.')})</script>
 </body>
 </html>

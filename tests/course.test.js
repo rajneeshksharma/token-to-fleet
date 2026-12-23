@@ -106,6 +106,7 @@ test('every idea names its sources, and its server commands are real commands', 
     if (c.cfg) assert.match(c.cfg, /^(#.*\n)*(vllm (serve|bench serve) |curl -s localhost:8000\/metrics )/, c.title);
     const page = Object.values(out).find(h => h.includes(`<h1>${c.ask}</h1>`));
     assert.ok(page.includes(`href="${SOURCES[c.src[0]][1]}"`), `${c.title}: page links its source`);
+    assert.strictEqual(page.includes('data-copy>Copy command</button>') && page.includes("closest('[data-copy]')"), !!c.cfg, `${c.title}: a copy button exactly when there is a command`);
   });
   assert.ok(CONCEPTS.filter(c => c.cfg).length >= 30, 'most ideas show a command');
 });

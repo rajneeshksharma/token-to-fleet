@@ -41,10 +41,11 @@ vllm bench serve \
   --dataset-name sharegpt \
   --dataset-path &lt;path to ShareGPT_V3_unfiltered_cleaned_split.json&gt; \
   --num-prompts 1000 \
-  --request-rate 4</pre><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://docs.vllm.ai/en/latest/benchmarking/cli/" target="_blank" rel="noopener">vLLM: benchmark command</a>: vllm bench serve, request rate and concurrency</li><li><a href="https://datatracker.ietf.org/doc/html/draft-gaikwad-llm-benchmarking-methodology" target="_blank" rel="noopener">LLM benchmarking methodology (IETF draft)</a>: Open-loop and closed-loop testing rules</li></ul></section>
+  --request-rate 4</pre><div class="row" style="margin-bottom:10px"><button class="btn sm" data-copy>Copy command</button></div><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://docs.vllm.ai/en/latest/benchmarking/cli/" target="_blank" rel="noopener">vLLM: benchmark command</a>: vllm bench serve, request rate and concurrency</li><li><a href="https://datatracker.ietf.org/doc/html/draft-gaikwad-llm-benchmarking-methodology" target="_blank" rel="noopener">LLM benchmarking methodology (IETF draft)</a>: Open-loop and closed-loop testing rules</li></ul></section>
 <h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Closed loop: arrival rate = N ÷ (latency + think time), so slowness reduces load and hides the queue. This is coordinated omission. Open loop draws gaps from an exponential distribution with mean 1/λ and measures from the time each request was due.</p>
 <div class="pn"><a class="btn" href="tail-latency.html">Back: Tail latency</a><a class="btn main" href="admission-control.html">Next: Admission control</a></div>
 </article></div></main>
 <footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+<script>document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)navigator.clipboard.writeText(b.closest('section').querySelector('pre').textContent).then(()=>b.textContent='Copied',()=>b.textContent='Copy was blocked. Select the text by hand.')})</script>
 </body>
 </html>

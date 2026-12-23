@@ -38,10 +38,11 @@
   --max-loras 4 \
   --max-cpu-loras 16 \
   --max-lora-rank 32 \
-  --lora-modules support=/adapters/support</pre><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">LoRA (Hu et al.)</a>: Low-rank adapters</li><li><a href="https://arxiv.org/abs/2311.03285" target="_blank" rel="noopener">S-LoRA (Sheng et al.)</a>: Serving thousands of adapters on one base model</li></ul></section>
+  --lora-modules support=/adapters/support</pre><div class="row" style="margin-bottom:10px"><button class="btn sm" data-copy>Copy command</button></div><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">LoRA (Hu et al.)</a>: Low-rank adapters</li><li><a href="https://arxiv.org/abs/2311.03285" target="_blank" rel="noopener">S-LoRA (Sheng et al.)</a>: Serving thousands of adapters on one base model</li></ul></section>
 <h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Each adapted layer computes W·x + B·(A·x), with A of shape r×d and B of shape d×r. For rank r = 16 and d = 8,192, that is 262K extra numbers beside a 67M-number matrix. The batch groups rows by adapter so the base multiply is still shared.</p>
 <div class="pn"><a class="btn" href="structured-outputs.html">Back: Structured outputs</a><a class="btn main" href="agent-and-reasoning-traffic.html">Next: Agent and reasoning traffic</a></div>
 </article></div></main>
 <footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+<script>document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)navigator.clipboard.writeText(b.closest('section').querySelector('pre').textContent).then(()=>b.textContent='Copied',()=>b.textContent='Copy was blocked. Select the text by hand.')})</script>
 </body>
 </html>

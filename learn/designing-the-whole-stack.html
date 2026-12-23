@@ -39,10 +39,11 @@
   --max-num-seqs 128 \
   --max-num-batched-tokens 4096 \
   --gpu-memory-utilization 0.92 \
-  --enable-prefix-caching</pre><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://research.ibm.com/blog/distributed-inference" target="_blank" rel="noopener">IBM Research: distributed inference</a>: Six fleet-level techniques, explained simply</li><li><a href="https://arxiv.org/pdf/2504.19720" target="_blank" rel="noopener">Survey: efficient LLM inference serving</a>: A map of the research</li></ul></section>
+  --enable-prefix-caching</pre><div class="row" style="margin-bottom:10px"><button class="btn sm" data-copy>Copy command</button></div><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://research.ibm.com/blog/distributed-inference" target="_blank" rel="noopener">IBM Research: distributed inference</a>: Six fleet-level techniques, explained simply</li><li><a href="https://arxiv.org/pdf/2504.19720" target="_blank" rel="noopener">Survey: efficient LLM inference serving</a>: A map of the research</li></ul></section>
 <h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">Work backwards. Peak rate λ and targets give goodput per replica g from a load test. Replicas = ceil(λ ÷ (g · 0.7)). In-flight = λ · latency, and KV needed = in-flight · tokens · KV_bytes. If KV or compute per replica does not fit, change model, precision or GPU before adding machinery.</p>
 <div class="pn"><a class="btn" href="wide-expert-parallelism.html">Back: Wide expert parallelism</a><a class="btn main" href="../#/play">Finish in the playground</a></div>
 </article></div></main>
 <footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+<script>document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)navigator.clipboard.writeText(b.closest('section').querySelector('pre').textContent).then(()=>b.textContent='Copied',()=>b.textContent='Copy was blocked. Select the text by hand.')})</script>
 </body>
 </html>

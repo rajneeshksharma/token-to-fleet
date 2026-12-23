@@ -7,6 +7,7 @@ const SITE = 'https://rajneeshksharma.github.io/token-to-fleet/';
 const KEY = src('app.js').match(/const KEY='([^']+)'/)[1];
 const THEME = `<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('${KEY}')).theme||'dark'}catch(e){}</script>`;
 const FLIP = `var d=document.documentElement,s;try{s=JSON.parse(localStorage.getItem('${KEY}'))}catch(e){}s=s&&s.v===3?s:{v:3};s.theme=d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('${KEY}',JSON.stringify(s))}catch(e){}`;
+const COPY = `<script>document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)navigator.clipboard.writeText(b.closest('section').querySelector('pre').textContent).then(()=>b.textContent='Copied',()=>b.textContent='Copy was blocked. Select the text by hand.')})</script>`;
 const ORDER = ['data_concepts_core.js', 'data_concepts.js', 'data_quiz.js', 'ui.js', 'engine.js', 'labs.js', 'play.js', 'recall.js', 'home.js', 'search.js', 'app.js'];
 
 function build() {
@@ -47,7 +48,7 @@ ${THEME}
 <header class="top"><div class="wrap"><a class="brand" href="../">Token to Fleet<span>by Rajneesh Sharma</span></a><div class="tools" style="margin-left:auto"><a class="btn sm" href="../learn/">All 40 ideas</a><a class="btn sm" href="../questions/">Common problems</a><a class="btn sm" href="../">Open the course</a><button class="btn sm" aria-label="Switch between light and dark theme" onclick="${FLIP}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button></div></div></header>
 <main><div class="wrap">${body}</div></main>
 <footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
-</body>
+${body.includes('data-copy') ? COPY + '\n' : ''}</body>
 </html>
 `;
 }

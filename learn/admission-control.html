@@ -37,10 +37,11 @@
 vllm serve meta-llama/Llama-3.3-70B-Instruct \
   --scheduling-policy priority \
   --max-num-queued-reqs 200
-curl -s localhost:8000/metrics | grep -E &#39;vllm:num_requests_waiting&#39;</pre><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://docs.vllm.ai/en/latest/cli/serve/" target="_blank" rel="noopener">vLLM: serve command reference</a>: Every flag of vllm serve, with defaults</li><li><a href="https://docs.vllm.ai/en/latest/usage/metrics.html" target="_blank" rel="noopener">vLLM: production metrics</a>: What the server reports about itself</li></ul></section>
+curl -s localhost:8000/metrics | grep -E &#39;vllm:num_requests_waiting&#39;</pre><div class="row" style="margin-bottom:10px"><button class="btn sm" data-copy>Copy command</button></div><p class="small muted">Flags and metric names were checked against the vLLM documentation on 22 December 2026. Run <code>vllm serve --help</code> to confirm them for your version.</p><h3>Sources</h3><ul><li><a href="https://docs.vllm.ai/en/latest/cli/serve/" target="_blank" rel="noopener">vLLM: serve command reference</a>: Every flag of vllm serve, with defaults</li><li><a href="https://docs.vllm.ai/en/latest/usage/metrics.html" target="_blank" rel="noopener">vLLM: production metrics</a>: What the server reports about itself</li></ul></section>
 <h2>The mathematics and internals</h2><p class="muted" style="margin-top:8px">If a replica completes μ requests per second and the target wait is W, admitting more than μ·W waiting requests guarantees misses. With arrivals λ &gt; μ, an unlimited queue grows by (λ − μ) every second and goodput tends to 0.</p>
 <div class="pn"><a class="btn" href="load-testing.html">Back: Load testing</a><a class="btn main" href="autoscaling-and-cold-starts.html">Next: Autoscaling and cold starts</a></div>
 </article></div></main>
 <footer><div class="wrap"><span>Token to Fleet. Made by <b>Rajneesh Sharma</b>.</span><span>A free, hands-on course in serving large language models.</span></div></footer>
+<script>document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)navigator.clipboard.writeText(b.closest('section').querySelector('pre').textContent).then(()=>b.textContent='Copied',()=>b.textContent='Copy was blocked. Select the text by hand.')})</script>
 </body>
 </html>
