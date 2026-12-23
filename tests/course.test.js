@@ -93,6 +93,7 @@ test('search finds ideas, labs, incidents and symptoms', () => {
   assert.ok(hrefs('CFO').includes('#/play/cfo'));
   assert.ok(hrefs('roofline').includes('#/labs/roofline'));
   assert.ok(hrefs('broken json').includes('#/guide'), 'every word must match, in any order');
+  assert.ok(hrefs('kafka').includes('#/guide') && hrefs('AWS').includes('#/guide'), 'backend equivalents are searchable');
   assert.deepStrictEqual(searchAll('zzzz'), []);
   assert.deepStrictEqual(searchAll('  '), []);
 });
@@ -158,4 +159,9 @@ test('the first-page chart zooms in once every reply fits a shorter span', () =>
   assert.strictEqual(demoSpan([90, 100]), DEMO_SPAN);
   assert.strictEqual(demoSpan([1, 3.5]), 4);
   assert.strictEqual(demoSpan([1, 11]), 12);
+});
+test('field guide metrics carry the vllm: prefix, and backend equivalents point at real ideas', () => {
+  const { TRIAGE, BRIDGE } = new Function(read('data_quiz.js') + ';return {TRIAGE,BRIDGE}')();
+  [...TRIAGE.flatMap(r => [r[1], r[2]]), ...BRIDGE.map(r => r[1])].forEach(s => (s.match(/`[^`]+`/g) || []).forEach(m => assert.match(m, /^`(vllm:[a-z_]+|--[a-z-]+)`$/, `${m} is neither a vllm: metric nor a flag`)));
+  BRIDGE.forEach(r => { assert.ok(r[0] && r[1] && r[2].length, r[0]); r[2].forEach(i => assert.ok(CONCEPTS[i - 1], `${r[0]}: idea ${i}`)); });
 });

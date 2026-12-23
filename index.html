@@ -38,7 +38,8 @@ code{font-family:var(--mono);font-size:.89em;background:var(--rise);padding:.1em
 .top .wrap{display:flex;align-items:center;gap:20px;height:64px}
 .brand{font:800 17px/1.15 var(--disp);text-decoration:none;white-space:nowrap}
 .nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-.nav a{padding:8px 13px;text-decoration:none;color:var(--ink2);border-radius:6px;white-space:nowrap;font-weight:500;font-size:15px}
+.nav a{padding:6px 13px;line-height:1.3;text-decoration:none;color:var(--ink2);border-radius:6px;white-space:nowrap;font-weight:500;font-size:15px}
+.nav a small{display:block;font:500 11.5px/1.25 var(--text);color:var(--ink3)}
 .nav a:hover{color:var(--ink);background:var(--rise)} .nav a[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink);border-radius:6px 6px 0 0}
 .tools{display:flex;gap:8px}
 .btn{border:1px solid var(--line2);background:transparent;border-radius:6px;padding:8px 14px;font-weight:600;font-size:15px;line-height:1.3;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px}
@@ -53,8 +54,10 @@ main{padding:36px 0 72px;min-height:70vh}
 .hero h1{font-size:clamp(34px,4.6vw,54px);font-weight:850;letter-spacing:-.025em;line-height:1.05} .hero h1+p{margin:18px 0 24px;color:var(--ink2);font-size:18px;max-width:46ch}
 .ladder{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end}
 .rung{display:flex;flex-direction:column;gap:4px} .rung .cells{display:flex;flex-direction:column-reverse;gap:4px}
-.cell{display:block;height:26px;border:1px solid var(--line2);border-radius:4px;position:relative;overflow:hidden;text-decoration:none;font:600 12px/24px var(--text);text-align:center;color:var(--ink2)}
-.cell i{position:absolute;left:0;right:0;bottom:0;background:var(--ink3);opacity:.45} .cell span{position:relative}
+.cell{display:block;height:26px;border:1px solid var(--line2);border-radius:4px;position:relative;text-decoration:none;font:600 12px/24px var(--text);text-align:center;color:var(--ink2)}
+.cell i{position:absolute;left:0;right:0;bottom:0;background:var(--ink3);opacity:.45;border-radius:0 0 3px 3px} .cell small{font-size:11px}
+.cell:hover::after,.cell:focus-visible::after{content:attr(data-t);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--bg);padding:4px 9px;border-radius:5px;font:600 13px/1.4 var(--text);z-index:5;pointer-events:none}
+.rung:nth-child(-n+3) .cell::after{left:0;transform:none} .rung:nth-child(n+6) .cell::after{left:auto;right:0;transform:none} .cell span{position:relative}
 .cell.done{background:var(--ink);color:var(--bg);border-color:var(--ink)} .cell:hover{border-color:var(--ink);color:var(--ink)} .cell.done:hover{color:var(--bg)}
 .rung b{font:700 12px/1.25 var(--disp);margin-top:6px;min-height:3.75em;color:var(--ink2)} .rung b small{display:block;font:inherit;color:var(--ink3)}
 .key{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:44px}
@@ -69,7 +72,7 @@ main{padding:36px 0 72px;min-height:70vh}
 .reader{display:grid;grid-template-columns:236px minmax(0,1fr);gap:52px;align-items:start}
 .side{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto;font-size:14.5px;padding-right:6px;scrollbar-width:thin}
 .side input{width:100%;padding:9px 12px;border:1px solid var(--line2);background:var(--surf);border-radius:6px;margin-bottom:10px;font-size:15px}
-.side h3{font-size:14px;margin:16px 0 4px;color:var(--ink2);font-weight:700} .side a{display:flex;gap:9px;padding:5px 8px;margin:0 -8px 0 0;text-decoration:none;color:var(--ink2);border-radius:5px;line-height:1.4}
+.side h3{font-size:14px;margin:16px 0 4px;color:var(--ink2);font-weight:700} .side a{display:flex;gap:9px;padding:5px 8px;text-decoration:none;color:var(--ink2);border-radius:5px;line-height:1.4}
 .side a:hover{color:var(--ink);background:var(--rise)} .side a[aria-current]{color:var(--ink);font-weight:700;background:var(--rise)} .side a span{width:20px;flex:none;color:var(--ink3);font-variant-numeric:tabular-nums} .side a em{margin-left:auto;font-style:normal}
 .sidebtn{display:none}
 .chead{display:flex;gap:20px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap} .chead h1{font-size:clamp(30px,4vw,42px);font-weight:850;letter-spacing:-.02em} .chead .muted{margin-bottom:6px}
@@ -138,7 +141,7 @@ h1.page{font-size:clamp(32px,4.4vw,46px);font-weight:850;letter-spacing:-.02em} 
 @media (max-width:860px){ .mini{top:103px} .wrap{padding:0 16px} .top .wrap{height:auto;flex-wrap:wrap;padding-top:10px;gap:8px 14px} .nav{order:3;width:100%;margin:0} .nav a{padding:8px 11px} .tools{margin-left:auto} html{scroll-padding-top:120px}
  .reader{grid-template-columns:minmax(0,1fr);gap:18px} .side{display:none;position:static;max-height:none;border-bottom:1px solid var(--line);padding-bottom:16px} .side.open{display:block} .sidebtn{display:flex;width:100%}
  .pair{grid-template-columns:1fr;gap:20px} .key{grid-template-columns:1fr 1fr} .master{padding:20px 18px} .master dl{grid-template-columns:1fr} .master dd{border:0;padding-top:0} .master dt{padding-bottom:2px} .lab{padding:20px 16px} .fact{grid-template-columns:1fr;gap:4px} .lead{font-size:19px} .adv li{grid-template-columns:1fr auto} .adv li .num{display:none} .card{padding:24px 20px} .gr{grid-template-columns:74px 1fr} main{padding-top:24px}
- .rung b{font-size:0} .rung b::first-line{font-size:0} .ladder{gap:4px} .cand div{grid-template-columns:84px 1fr 42px} }
+ .rung b{font-size:0} .rung b::first-line{font-size:0} .cell small,.nav a small{display:none} .ladder{gap:4px} .cand div{grid-template-columns:84px 1fr 42px} }
 @media (max-width:480px){ .kpis{grid-template-columns:1fr 1fr} }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
 @media print{ .top,.side,.tools,.pn,footer{display:none} }
@@ -157,7 +160,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-betw
 <a class="skip" href="#view" onclick="event.preventDefault();document.getElementById('view').focus()">Skip to content</a>
 <header class="top"><div class="wrap">
 <a class="brand" href="#/">Token to Fleet<span>by Rajneesh Sharma</span></a>
-<nav class="nav" aria-label="Main"><a data-v="learn" href="#/learn" title="40 ideas in 8 levels">Learn</a><a data-v="labs" href="#/labs" title="12 small experiments">Labs</a><a data-v="play" href="#/play" title="A simulated server and 6 incidents">Playground</a><a data-v="recall" href="#/recall" title="Scenarios, flashcards and number drills">Recall</a><a data-v="guide" href="#/guide" title="Symptoms, numbers, formulas and sources">Field guide</a></nav>
+<nav class="nav" aria-label="Main"><a data-v="learn" href="#/learn" title="40 ideas in 8 levels">Learn<small>40 ideas</small></a><a data-v="labs" href="#/labs" title="12 small experiments">Labs<small>12 experiments</small></a><a data-v="play" href="#/play" title="A simulated server and 6 incidents">Playground<small>Fix a failing server</small></a><a data-v="recall" href="#/recall" title="Scenarios, flashcards and number drills">Recall<small>Test yourself</small></a><a data-v="guide" href="#/guide" title="Symptoms, numbers, formulas and sources">Field guide<small>Fixes and numbers</small></a></nav>
 <div class="tools"><a class="btn sm" href="#/search" aria-label="Search" title="Search ideas, labs, incidents and symptoms"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.8 12.8 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></a><a class="btn sm num" href="#/recall/progress" id="mast" title="Concepts mastered">0 of 40</a><button class="btn sm" id="th"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button></div>
 </div></header>
 <main><div class="wrap" id="view" tabindex="-1" style="outline:none"><noscript><p>The interactive course needs JavaScript. You can still <a href="learn/">read all 40 ideas as plain pages</a>.</p></noscript></div></main>
@@ -493,7 +496,7 @@ const MASTER = {
 13:['`--enable-prefix-caching`. Then order prompts: fixed text first, changing text last.','`vllm:prefix_cache_hits` divided by `vllm:prefix_cache_queries`.','A timestamp, user name or random ID on line one. Everything after it misses.','Audit one prompt template. Move every changing field below the last fixed line.'],
 14:['Built in. `--max-num-seqs` and memory utilization decide how full the block pool gets.','`vllm:num_preemptions`. Any steady rise means blocks ran out mid-answer.','Reading “under 4% waste” as “memory solved”. Paging removes waste, not demand.','In the paged lab, trigger a rejection with contiguous slabs, then fit the same load with pages.'],
 15:['`--tensor-parallel-size`. Keep it inside one NVLink-connected server.','Time between tokens as GPUs are added. Expect less than a perfect halving.','Using one 8-GPU group when two 4-GPU replicas would serve more users at the same cost.','In the playground, compare 8 GPUs as 1×8, 2×4 and 4×2 on cost and first-token time.'],
-16:['`--speculative-config` with a method and `num_speculative_tokens`.','Accepted divided by drafted tokens: `vllm:spec_decode_num_accepted_tokens_per_pos` and its draft twin.','Leaving it on at peak load. With no spare compute, rejected guesses slow everyone down.','In the speculation lab, find the acceptance rate where speedup falls below 1× on a busy server.'],
+16:['`--spec-method` chooses the drafter and `--spec-tokens` sets how many tokens it drafts.','Accepted divided by drafted tokens: `vllm:spec_decode_num_accepted_tokens_per_pos` and its draft twin.','Leaving it on at peak load. With no spare compute, rejected guesses slow everyone down.','In the speculation lab, find the acceptance rate where speedup falls below 1× on a busy server.'],
 17:['`--kv-transfer-config` on separate prefill and decode servers, usually driven by llm-d or Dynamo.','`vllm:nixl_xfer_time_seconds`, plus queue depth on each pool.','Splitting a small fleet. With two or three GPUs, chunked prefill gives most of the benefit for none of the complexity.','In the playground, use 8K prompts on 4 replicas and compare P99 gap with the split off and on.'],
 18:['Router scoring weights: cache affinity against queue depth.','Hit rate per replica and queue per replica on one chart. You need both.','Routing on cache alone. One popular prompt then melts one replica while others idle.','In the routing lab, create a hotspot, then fix it by changing one weight.'],
 19:['`--enable-expert-parallel`, with `--enable-eplb` to rebalance hot experts.','Step time spread across GPUs. The slowest one sets the pace.','Assuming load is even because GPU count is even. Routing is learned, so skew follows your traffic.','In the parallelism lab, push expert skew up and watch step time follow the busiest GPU.'],
@@ -655,6 +658,7 @@ const ASK = {
 31:'What are structured outputs in an LLM?', 32:'What is multi-LoRA serving?', 33:'How do agents and reasoning models change LLM serving?', 34:'What is multimodal serving for LLMs?', 35:'What is long-context serving for LLMs?',
 36:'What is pipeline parallelism in LLM serving?', 37:'What are EAGLE and MTP built-in drafting?', 38:'What are FP8 and FP4 formats in LLM inference?', 39:'What is wide expert parallelism in LLM serving?', 40:'How do you design a whole LLM serving stack?',
 };
+const LAB_NOTE = {6:'For batching, move “Requests per step”. That control is the batch size.'};
 const LAB_OF = {1:'tokens',2:'kv',3:'scheduler',4:'load',5:'tokens',6:'roofline',7:'kv',8:'kv',9:'scheduler',10:'scheduler',11:'scheduler',12:'scheduler',13:'paged',14:'paged',15:'parallel',16:'spec',17:'scheduler',18:'routing',19:'parallel',20:'load'};
 // Sources (rows of SOURCES in data_quiz.js) and a command to run for each idea. Flags and metric names were checked against the vLLM documentation on 22 December 2026.
 const M70='meta-llama/Llama-3.3-70B-Instruct', seen=m=>`curl -s localhost:8000/metrics | grep -E '${m}'`;
@@ -700,7 +704,7 @@ const REAL = {
 39:{src:[5,6],cfg:`vllm serve deepseek-ai/DeepSeek-V3 \\\n  --data-parallel-size 8 \\\n  --enable-expert-parallel \\\n  --enable-eplb`},
 40:{src:[4,7],cfg:`vllm serve ${M70} \\\n  --tensor-parallel-size 4 \\\n  --max-model-len 16384 \\\n  --max-num-seqs 128 \\\n  --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.92 \\\n  --enable-prefix-caching`},
 };
-const CONCEPTS = ORIG.map(c=>({...c,...(FIXES[c.id]||{}),lab:LAB_OF[c.id],m:MASTER[c.id]})).concat(NEW);
+const CONCEPTS = ORIG.map(c=>({...c,...(FIXES[c.id]||{}),lab:LAB_OF[c.id],labNote:LAB_NOTE[c.id],m:MASTER[c.id]})).concat(NEW);
 CONCEPTS.forEach(c=>{ const [knob,watch,mistake,practice]=c.m; Object.assign(c,{knob,watch,mistake,practice,ask:ASK[c.id]},REAL[c.id]); });
 
 // First option is always the correct one here; options are shuffled when shown.
@@ -922,12 +926,25 @@ take:'The shelf is full. Write smaller notes.',ex:'Name the limit first: here it
 ['Speed up the network that carries the cache between them','The delay is before the cache exists.']],
 take:'Too many typists, not enough readers.',ex:'The right split depends on prompt length, answer length and hit rate, so it drifts. Watch queue depth per pool.'},
 ];
+// Something a backend engineer already runs, its nearest equivalent here, and the ideas that explain where the comparison stops.
+const BRIDGE = [
+['Kafka consumer lag','Requests waiting in the queue. `vllm:num_requests_waiting` is the lag metric: it grows when arrivals outrun the engine.',[26,28]],
+['Backpressure, or a bounded queue','Admission control. Refuse early with HTTP 503 instead of letting the queue grow.',[28]],
+['Kafka partitions keyed by user','Cache-aware routing. The same prefix goes to the same replica, so its KV cache is reused.',[18,13]],
+['Kafka producer batching (`linger.ms`)','Batching. A larger batch gives more tokens per second and a longer step for everyone in it.',[6,11]],
+['AWS Auto Scaling group','Replica autoscaling. A new replica needs minutes to load its weights, so scale early, on queue depth.',[29]],
+['AWS Application Load Balancer','The router in front of the replicas. Round robin wastes caches, so LLM routers score each replica by queue and prefix.',[18]],
+['ElastiCache, or any read-through cache','Prefix caching. The cached item is the computed state of a shared prompt prefix, kept in GPU memory.',[13]],
+['S3 or EBS as a cold tier','KV cache offloading to CPU memory, disk or the network.',[25]],
+['A P99 latency target on an API','Goodput. A request counts only if both its first token and its stream are on time.',[20,26]],
+['EC2 instance-hours on the bill','Cost per million tokens: GPU dollars per hour divided by useful tokens per hour.',[30]],
+];
 // symptom, how to confirm, first fix, concepts to read, the question people type into a search engine
 const TRIAGE = [
-['First word is slow, stream is fine','`request_queue_time` high → capacity. Low → prompt is long.','Prefix caching, then batch limits, then replicas',[9,13,12],'Why is my LLM slow to start answering?'],
+['First word is slow, stream is fine','`vllm:request_queue_time_seconds` high → capacity. Low → prompt is long.','Prefix caching, then batch limits, then replicas',[9,13,12],'Why is my LLM slow to start answering?'],
 ['Stream stutters now and then','P99 gap far above P50 gap, at moments when long prompts arrive','Lower `--max-num-batched-tokens`, then split pools',[22,17,10],'Why does my LLM stream stutter?'],
 ['Stream is slow for everybody','Steps are long. Compare batch size with the roofline corner','Lower precision, smaller batch limit, more GPUs per replica',[10,21,8],'Why is my LLM generating tokens slowly?'],
-['Answers pause halfway','`num_preemptions` rising, `kv_cache_usage_perc` near 1','Fewer sequences, 8-bit cache, more memory',[14,7],'Why do LLM answers pause halfway?'],
+['Answers pause halfway','`vllm:num_preemptions` rising, `vllm:kv_cache_usage_perc` near 1','Fewer sequences, 8-bit cache, more memory',[14,7],'Why do LLM answers pause halfway?'],
 ['Out of memory at startup','Weights plus reserve exceed GPU memory','Lower precision or more tensor-parallel GPUs',[2,8,15],'Why does my LLM server run out of GPU memory at startup?'],
 ['Throughput great, users unhappy','Goodput far below throughput','Lower batch limit, cap the queue',[20,28],'Why are users unhappy when LLM throughput looks great?'],
 ['One replica melts, others idle','Queue per replica is uneven, one hot prefix','Raise queue weight in the router, replicate the prefix',[18,13],'Why is one LLM replica overloaded while the others sit idle?'],
@@ -1009,7 +1026,9 @@ const ms=s=>!isFinite(s)?'–':s>=100?n0(s)+' s':s>=1?s.toFixed(1)+' s':s>=0.1?M
 const gb=x=>x>=1000?(x/1000).toFixed(2)+' TB':x>=100?Math.round(x)+' GB':x>=1?x.toFixed(1)+' GB':x>=0.001?Math.round(x*1000)+' MB':'0 GB';
 const usd=x=>!isFinite(x)?'–':x>=100?'$'+n0(x):'$'+x.toFixed(2);
 const kfmt=x=>x>=1e6?(x/1e6).toFixed(x%1e6?1:0)+'M':x>=1e4?Math.round(x/1000)+'K':n0(x);
-let toastT; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2400); }
+// The text is removed as well as hidden, so screen readers and page readers do not find an old message on a later page.
+let toastT; function hideToast(){ const t=$('#toast'); clearTimeout(toastT); t.classList.remove('show'); t.textContent=''; }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(hideToast,2400); }
 function copy(text,msg){ const fb=()=>{ const a=document.createElement('textarea'); a.value=text; a.style.position='fixed'; a.style.opacity=0; document.body.append(a); a.select(); let ok=false; try{ok=document.execCommand('copy')}catch(e){} a.remove(); toast(ok?msg:'Copy was blocked. Select the text by hand.'); };
   if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(text).then(()=>toast(msg),fb); else fb(); }
 
@@ -1411,9 +1430,9 @@ defLab('load',{ title:'The queue, and how tests hide it', concepts:[26,27,28,3,4
   mount(root,goal){ const v={load:60,mode:'open',limit:0};
     root.innerHTML=`<div class="labgrid"><div class="ctls"></div><div><div class="st"></div><div class="pl"></div><p class="say"></p></div></div>`;
     controls($('.ctls',root),[{k:'load',type:'range',min:20,max:150,step:2,label:'Traffic',fmt:x=>x+'% of capacity'},{k:'mode',type:'seg',label:'Who is sending it?',opts:[['open','Real arrivals'],['closed','Polite test users']],help:'Polite users wait for a reply before asking again'},{k:'limit',type:'seg',label:'Queue limit',opts:[[0,'None'],[4,'4'],[12,'12'],[40,'40']],help:'Anyone beyond this is refused at once'}],v,draw);
-    function draw(){ const lim=v.mode==='open'?v.limit:0,s=queueSim(v.load,v.mode,lim),xs=[20,30,40,50,60,70,80,85,90,95,100,105,110,120,130,140,150],sw=xs.map(x=>queueSim(x,v.mode,lim)),cap=y=>Math.min(30,Math.max(.1,y));
+    function draw(){ const lim=v.mode==='open'?v.limit:0,s=queueSim(v.load,v.mode,lim),xs=[20,30,40,50,60,70,80,85,90,95,100,105,110,120,130,140,150],sw=xs.map(x=>queueSim(x,v.mode,lim)),top=[30,100,300].find(t=>t>=Math.max(...sw.map(q=>q.p99)))||1000,cap=y=>Math.min(top,Math.max(.1,y));
       $('.st',root).innerHTML=statsHTML([['Typical wait (P50)',ms(s.p50)],['Unluckiest 1% (P99)',ms(s.p99),'',s.p99>3?'bad':''],['Served within 2 seconds',Math.round(s.ok*100)+'%',s.refused?`${Math.round(s.refused*100)}% refused at once`:'of everyone who asked',s.ok<.7?'bad':'']]);
-      plot($('.pl',root),{title:'Wait by traffic level',h:270,r:50,x:{min:20,max:150,ticks:[20,40,60,80,100,120,140],label:'Traffic, % of capacity',fmt:x=>x+'%',unit:'of capacity'},y:{min:.1,max:30,log:true,ticks:[.1,.3,1,3,10,30],label:'Wait for first word',fmt:x=>x>=29.9?'30 s+':x>=1?(+x).toFixed(x<10&&x%1?1:0)+' s':Math.round(x*1000)+' ms'},lines:[{name:'P50',c:'--ink3',pts:xs.map((x,i)=>[x,cap(sw[i].p50)])},{name:'P99',c:'--ink',pts:xs.map((x,i)=>[x,cap(sw[i].p99)])}],refs:[{axis:'x',v:100,label:''}],dots:[{x:v.load,y:cap(s.p99),c:'--pre'}]});
+      plot($('.pl',root),{title:'Wait by traffic level',h:270,r:50,x:{min:20,max:150,ticks:[20,40,60,80,100,120,140],label:'Traffic, % of capacity',fmt:x=>x+'%',unit:'of capacity'},y:{min:.1,max:top,log:true,ticks:[.1,.3,1,3,10,30,100,300,1000].filter(t=>t<=top),label:'Wait for first word',fmt:x=>x>=1?(+x).toFixed(x<10&&x%1?1:0)+' s':Math.round(x*1000)+' ms'},lines:[{name:'P50',c:'--ink3',pts:xs.map((x,i)=>[x,cap(sw[i].p50)])},{name:'P99',c:'--ink',pts:xs.map((x,i)=>[x,cap(sw[i].p99)])}],refs:[{axis:'x',v:100,label:''}],dots:[{x:v.load,y:cap(s.p99),c:'--pre'}]});
       $('.say',root).innerHTML=v.mode==='closed'?`<b>These ${s.N} users slow down whenever the server does.</b> ${v.load>100?`The test claims ${v.load}% traffic, yet only ${sig(s.rate,1)} requests per second arrive, and the wait looks bearable. Real people would keep coming.`:'Below capacity both kinds of test look alike. The difference appears above it.'}`:v.load>100?(lim?`<b>Refusing ${Math.round(s.refused*100)}% keeps the rest on time.</b> The queue can never grow past ${lim}, so the wait has a ceiling.`:'<b>The queue grows for as long as the overload lasts.</b> The server is working flat out, and nearly all of it is too late to matter.'):s.p99>s.p50*4?'<b>The average looks healthy and the tail does not.</b> Random bursts briefly fill every slot. This is what P99 is for.':'<b>Plenty of slack.</b> Bursts are absorbed before anyone notices.';
       if(v.mode==='open'&&v.load<100&&s.p99>=5*s.p50) goal('tail'); if(v.mode==='open'&&!lim&&s.ok<.25) goal('collapse'); if(v.mode==='open'&&lim&&v.load>=120&&s.ok>=.65) goal('shed'); }
     draw(); } });
@@ -1693,11 +1712,12 @@ function searchAll(q){ const words=q.toLowerCase().split(/\s+/).filter(Boolean);
   const items=[...CONCEPTS.map(c=>({kind:'Idea',href:`#/learn/${c.id}`,title:`${c.id}. ${c.title}`,text:c.easyMeaning,more:[c.meaning,c.knob,c.watch,c.mistake,c.unit]})),
     ...Object.values(LABS).map(l=>({kind:'Lab',href:`#/labs/${l.id}`,title:l.title,text:l.ask,more:[l.see,l.prod,...l.steps,...l.concepts.map(i=>CONCEPTS[i-1].title)]})),
     ...INC.filter(i=>i.story).map(i=>({kind:'Incident',href:`#/play/${i.id}`,title:i.name,text:i.story,more:[i.lesson]})),
-    ...TRIAGE.map(r=>({kind:'Symptom',href:'#/guide',title:r[0],text:'First fix: '+md(r[2]),more:[r[1],r[2],r[4]]}))];
+    ...TRIAGE.map(r=>({kind:'Symptom',href:'#/guide',title:r[0],text:'First fix: '+md(r[2]),more:[r[1],r[2],r[4]]})),
+    ...BRIDGE.map(r=>({kind:'From AWS and Kafka',href:'#/guide',title:r[0],text:md(r[1]),more:['AWS Kafka',...r[2].map(i=>CONCEPTS[i-1].title)]}))];
   const has=(s,w)=>s.toLowerCase().includes(w), inTitle=x=>words.every(w=>has(x.title,w));
   return items.filter(x=>words.every(w=>has([x.title,x.text,...x.more].join(' '),w))).sort((a,b)=>inTitle(b)-inTitle(a)); }
 function viewSearch(host,a){ let q=''; try{ q=decodeURIComponent(a||''); }catch(e){ q=''; }
-  host.innerHTML=`<h1 class="page">Search</h1><p class="intro">Ideas, labs, incidents and field guide symptoms. Engine flags and metric names work too.</p><input type="search" class="find" aria-label="Search the course" placeholder="Try kv cache, --max-num-seqs or stutter"><p class="small muted" style="margin-top:14px" aria-live="polite"></p><div class="lablist"></div>`;
+  host.innerHTML=`<h1 class="page">Search</h1><p class="intro">Ideas, labs, incidents, field guide symptoms and AWS or Kafka equivalents. Engine flags and metric names work too.</p><input type="search" class="find" aria-label="Search the course" placeholder="Try kv cache, --max-num-seqs or stutter"><p class="small muted" style="margin-top:14px" aria-live="polite"></p><div class="lablist"></div>`;
   const inp=$('input',host),n=$('[aria-live]',host),out=$('.lablist',host);
   const paint=()=>{ const r=searchAll(inp.value); n.textContent=inp.value.trim()?(r.length?count(r.length,'result'):'Nothing matches that. Try a shorter word.'):''; out.innerHTML=r.map(x=>`<a href="${x.href}"><small>${x.kind}</small><h2>${x.title}</h2><p>${x.text}</p></a>`).join(''); };
   inp.value=q; inp.oninput=()=>{ history.replaceState(null,'','#/search/'+encodeURIComponent(inp.value)); paint(); }; paint(); inp.focus(); }
@@ -1720,10 +1740,10 @@ function labHTML(l,h){ return `<div class="lab" data-lab="${l.id}"><${h}>${l.tit
 function mountLab(l,root){ const gs=$('.goals',root),done=()=>S.labs[l.id]||(S.labs[l.id]={}); const paint=()=>gs.innerHTML=l.goals.map(g=>`<li class="${done()[g[0]]?'ok':''}"><span>${g[1]}<span class="hint">${done()[g[0]]?'Done':g[2]}</span></span></li>`).join('');
   paint(); let ready=false; l.mount($('.mt',root),id=>{ if(!ready||done()[id]) return; done()[id]=1; save(); paint(); const n=Object.keys(done()).length; toast(n===l.goals.length?'All goals in this lab are done':'Goal reached: '+l.goals.find(g=>g[0]===id)[1]); }); ready=true; }
 
-function ladder(){ return `<div class="ladder" aria-label="Your progress by level">${LEVELS.map((L,i)=>`<div class="rung" style="margin-bottom:${i*14}px"><div class="cells">${CONCEPTS.filter(c=>c.level===L.n).map(c=>{ const m=S.mastered.includes(c.id),p=proof(c.id).score; return `<a class="cell ${m?'done':''}" href="#/learn/${c.id}" title="${c.title}${m?', mastered':p?`, ${Math.round(p*100)}% proven`:''}" aria-label="${c.id}. ${c.title}${m?', mastered':''}">${!m&&p?`<i style="height:${p*100}%"></i>`:''}<span>${c.id}</span></a>`; }).join('')}</div><b><small>Level ${L.n}</small>${L.name}</b></div>`).join('')}</div>`; }
+function ladder(){ return `<div class="ladder" aria-label="Your progress by level">${LEVELS.map((L,i)=>`<div class="rung" style="margin-bottom:${i*14}px"><div class="cells">${CONCEPTS.filter(c=>c.level===L.n).map(c=>{ const m=S.mastered.includes(c.id),p=proof(c.id).score; return `<a class="cell ${m?'done':''}" href="#/learn/${c.id}" data-t="${esc(c.title)}${m?', mastered':p?`, ${Math.round(p*100)}% proven`:''}" aria-label="${c.id}. ${esc(c.title)}${m?', mastered':p?`, ${Math.round(p*100)}% proven`:''}">${!m&&p?`<i style="height:${p*100}%"></i>`:''}<span>${c.id}${m?' ✓':p?`<small> ${Math.round(p*100)}%</small>`:''}</span></a>`; }).join('')}</div><b><small>Level ${L.n}</small>${L.name}</b></div>`).join('')}</div>`; }
 const levelsHTML=()=>`<div class="levels">${LEVELS.map(L=>`<section><h2>Level ${L.n}: ${L.name}<small>${L.aim}</small></h2><ol>${CONCEPTS.filter(c=>c.level===L.n).map(c=>`<li><a href="#/learn/${c.id}"><span>${c.id}</span>${c.title}${S.mastered.includes(c.id)?'<em>✓</em>':''}</a></li>`).join('')}</ol></section>`).join('')}</div>`;
 function viewHome(host){ const m=S.mastered.length,d=dueCards().length;
-  host.innerHTML=`<div class="hero"><div><h1>Eight levels, forty ideas.</h1><p>Start at the beginning, or jump to what you need today. Each idea has a plain meaning, an experiment, and a way to check yourself.</p><div class="row">${nextLink()}${d?`<a class="btn" href="#/recall/cards">Review ${d} due card${d>1?'s':''}</a>`:'<a class="btn" href="#/play">Open the playground</a>'}</div></div><div>${ladder()}<p class="small muted" style="margin-top:14px">${m} of 40 mastered. A square fills as you complete its lab, answer its scenarios and remember its card. It turns solid when you answer its scenario correctly and say you are sure, or mark it yourself.</p></div></div>
+  host.innerHTML=`<div class="hero"><div><h1>Eight levels, forty ideas.</h1><p>Start at the beginning, or jump to what you need today. Each idea has a plain meaning, an experiment, and a way to check yourself.</p><div class="row">${nextLink()}${d?`<a class="btn" href="#/recall/cards">Review ${d} due card${d>1?'s':''}</a>`:'<a class="btn" href="#/play">Open the playground</a>'}</div></div><div>${ladder()}<p class="small muted" style="margin-top:14px">${m} of 40 mastered. Point at a square, or tab to it, to see its title. A square fills and shows a percentage as you complete its lab, answer its scenarios and remember its card. It turns solid with a ✓ when you answer its scenario correctly and say you are sure, or mark it yourself.</p></div></div>
   <div class="key"><div><i class="sw c-wt"></i><b>Weights</b>The model itself. Fixed.</div><div><i class="sw c-kv"></i><b>KV cache</b>Notes on each chat. Grows.</div><div><i class="sw c-pre"></i><b>Prefill</b>Reading the prompt.</div><div><i class="sw c-dec"></i><b>Decode</b>Writing the reply.</div><div><i class="sw c-waste"></i><b>Waste</b>Idle, blocked or late.</div></div>
   ${levelsHTML()}`; }
 function sideHTML(cur,f=''){ f=f.toLowerCase().trim(); const hit=c=>!f||`${c.id} ${c.title} ${c.easyMeaning} ${c.meaning} ${c.knob} ${c.unit}`.toLowerCase().includes(f); const out=LEVELS.map(L=>{ const cs=CONCEPTS.filter(c=>c.level===L.n&&hit(c)); return cs.length?`<h3>${L.n}. ${L.name}</h3>${cs.map(c=>`<a href="#/learn/${c.id}" ${c.id===cur?'aria-current="page"':''}><span>${c.id}</span>${c.title}${S.mastered.includes(c.id)?'<em>✓</em>':''}</a>`).join('')}`:''; }).join(''); return out||'<p class="small muted">No concept mentions that. Try a shorter word.</p>'; }
@@ -1751,7 +1771,7 @@ function viewConcept(host,id){ const c=CONCEPTS[id-1],m=()=>S.mastered.includes(
    <div class="pair"><div><h3>Picture it</h3><p>${c.analogy}</p></div><div><h3>What the system does</h3><p>${c.meaning}</p></div></div>
    <div class="pair trade"><div><h3>You gain</h3><p>${c.improves}</p></div><div><h3>You pay</h3><p>${c.getsWorse}</p></div></div>
    <div class="fact"><b>In numbers</b><span>${c.unit}</span></div>
-   ${l?`<section class="sect"><h2>See it happen</h2>${labHTML(l,'h2')}</section>`:''}
+   ${l?`<section class="sect"><h2>See it happen</h2>${l.concepts[0]!==id?`<p class="muted small" style="margin-bottom:14px">This experiment is shared. Its main subject is <a href="#/learn/${l.concepts[0]}">${l.concepts[0]}. ${CONCEPTS[l.concepts[0]-1].title}</a>.${c.labNote?' '+c.labNote:''}</p>`:''}${labHTML(l,'h2')}</section>`:''}
    <section class="master"><h2>How to master it</h2><dl><dt>Turn this</dt><dd>${md(c.knob)}</dd><dt>Watch this</dt><dd>${md(c.watch)}</dd><dt>Common mistake</dt><dd>${md(c.mistake)}</dd><dt>Practise</dt><dd>${md(c.practice)}</dd></dl><div class="row" style="margin-top:18px"><button class="btn sm" id="tp">Copy a tutor prompt</button><span class="small muted">Paste it into any AI assistant to be coached on this concept.</span></div></section>
    ${realHTML(c)}
    <details class="deep"><summary>The mathematics and internals</summary><div>${md(c.mathInternals)}</div></details>
@@ -1768,17 +1788,19 @@ function viewGuide(host){ const cl=a=>a.map(i=>`<a href="#/learn/${i}">${CONCEPT
   host.innerHTML=`<div class="fg"><h1 class="page">Field guide</h1><p class="intro">The parts you will want beside you when a real server misbehaves.</p>
   <h2>From symptom to first fix</h2><p>Start on the left. Confirm the cause before you change anything.</p><div class="scroll"><table><tr><th>What people notice</th><th>How to confirm it</th><th>First fix</th><th>Read</th></tr>${TRIAGE.map(r=>`<tr><td>${r[0]}</td><td>${md(r[1])}</td><td>${md(r[2])}</td><td>${cl(r[3])}</td></tr>`).join('')}</table></div>
   <h2>Eight-week path</h2><p>About four hours a week. The last column is what turns knowledge into skill.</p><div class="scroll"><table><tr><th>When</th><th>Learn</th><th>Practise here</th><th>Do for real</th></tr>${PLAN.map(r=>`<tr><td style="white-space:nowrap">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${md(r[3])}</td></tr>`).join('')}</table></div>
+  <h2>If you know AWS and Kafka</h2><p>Rough equivalents, to connect this course to systems you already run. Each one breaks down somewhere, and the last column says where to read why.</p><div class="scroll"><table><tr><th>You already know</th><th>In LLM serving</th><th>Read</th></tr>${BRIDGE.map(r=>`<tr><td>${r[0]}</td><td>${md(r[1])}</td><td>${cl(r[2])}</td></tr>`).join('')}</table></div>
   <h2>Numbers to know by heart</h2><p>Enough to check any claim on the back of an envelope.</p><table>${NUMBERS.map(r=>`<tr><td style="width:34%">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
   <h2>Formulas</h2><p>Most of these come back in the number drills.</p><table>${FORMULAS.map(r=>`<tr><td style="width:34%">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
   <h2>Sources and further reading</h2><p>The engine flags, metrics, chip figures and default prices come mainly from these pages, read in December 2026. Flags change between versions, so run vllm serve --help and confirm them for yours.</p><table>${SOURCES.map(r=>`<tr><td style="width:44%"><a href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a></td><td>${r[2]}</td></tr>`).join('')}</table></div>`; }
 const VIEWS={home:viewStart,learn:(h,a)=>{ const i=+a; i>=1&&i<=40&&Number.isInteger(i)?viewConcept(h,i):viewHome(h); },labs:viewLabs,play:viewPlay,recall:viewRecall,guide:viewGuide,search:viewSearch};
 function head(){ $('#mast').textContent=`${S.mastered.length} of 40`; }
 const HOME_TITLE=document.title;
-function route(keep){ const [,v,a]=location.hash.split('/'); const k=VIEWS[v]?v:'home'; const h=$('#view'); h.innerHTML=''; $('#toast').classList.remove('show'); delete h._key; VIEWS[k](h,a); $$('.nav a').forEach(x=>{ x.dataset.v===k?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'); }); head(); if(keep!==1) window.scrollTo(0,0); const t=$('h1',h)||$('h2',h); document.title=k==='home'?HOME_TITLE:(t?t.textContent+' | ':'')+'Token to Fleet'; }
+function route(keep){ const [,v,a]=location.hash.split('/'); const k=VIEWS[v]?v:'home'; const h=$('#view'); h.innerHTML=''; hideToast(); delete h._key; VIEWS[k](h,a); $$('.nav a').forEach(x=>{ x.dataset.v===k?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'); }); head(); if(keep!==1) window.scrollTo(0,0); const t=$('h1',h)||$('h2',h); document.title=k==='home'?HOME_TITLE:(t?t.textContent+' | ':'')+'Token to Fleet'; }
 function theme(t){ document.documentElement.dataset.theme=t; $('#th').setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme'); if(PG.paint&&$('#pcv')) PG.paint(); }
 load(); theme(S.theme||'dark');
 $('#th').onclick=()=>{ S.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'; save(); theme(S.theme); };
 $('#rdlg').addEventListener('close',e=>{ if(e.target.returnValue==='yes'){ const t=S.theme; S=blank(); S.theme=t; save(); RC.ses=RC.flash=RC.drill=null; route(); toast('Progress reset'); } e.target.returnValue=''; });
+window.addEventListener('storage',e=>{ if(e.key===KEY){ load(); theme(S.theme||'dark'); head(); } });
 window.addEventListener('hashchange',route); let rz,lastW=innerWidth; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(innerWidth!==lastW){ lastW=innerWidth; const [,v,a]=location.hash.split('/'); if(v==='labs'&&LABS[a]||v==='play') return route(1); } if(PG.paint&&$('#pcv')) PG.paint(); },120); });
 window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||$('#rdlg').open) return; const t=e.target.closest&&e.target.closest('button,a,summary'); const h=[$('#rb'),$('#qh'),$('#cq')].filter(x=>x&&x._key).pop(); if(!h) return; if(t&&(e.code==='Space'||e.key==='Enter')) return; h._key(e); });
 route();

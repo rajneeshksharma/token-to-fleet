@@ -36,7 +36,7 @@ const MASTER = {
 13:['`--enable-prefix-caching`. Then order prompts: fixed text first, changing text last.','`vllm:prefix_cache_hits` divided by `vllm:prefix_cache_queries`.','A timestamp, user name or random ID on line one. Everything after it misses.','Audit one prompt template. Move every changing field below the last fixed line.'],
 14:['Built in. `--max-num-seqs` and memory utilization decide how full the block pool gets.','`vllm:num_preemptions`. Any steady rise means blocks ran out mid-answer.','Reading “under 4% waste” as “memory solved”. Paging removes waste, not demand.','In the paged lab, trigger a rejection with contiguous slabs, then fit the same load with pages.'],
 15:['`--tensor-parallel-size`. Keep it inside one NVLink-connected server.','Time between tokens as GPUs are added. Expect less than a perfect halving.','Using one 8-GPU group when two 4-GPU replicas would serve more users at the same cost.','In the playground, compare 8 GPUs as 1×8, 2×4 and 4×2 on cost and first-token time.'],
-16:['`--speculative-config` with a method and `num_speculative_tokens`.','Accepted divided by drafted tokens: `vllm:spec_decode_num_accepted_tokens_per_pos` and its draft twin.','Leaving it on at peak load. With no spare compute, rejected guesses slow everyone down.','In the speculation lab, find the acceptance rate where speedup falls below 1× on a busy server.'],
+16:['`--spec-method` chooses the drafter and `--spec-tokens` sets how many tokens it drafts.','Accepted divided by drafted tokens: `vllm:spec_decode_num_accepted_tokens_per_pos` and its draft twin.','Leaving it on at peak load. With no spare compute, rejected guesses slow everyone down.','In the speculation lab, find the acceptance rate where speedup falls below 1× on a busy server.'],
 17:['`--kv-transfer-config` on separate prefill and decode servers, usually driven by llm-d or Dynamo.','`vllm:nixl_xfer_time_seconds`, plus queue depth on each pool.','Splitting a small fleet. With two or three GPUs, chunked prefill gives most of the benefit for none of the complexity.','In the playground, use 8K prompts on 4 replicas and compare P99 gap with the split off and on.'],
 18:['Router scoring weights: cache affinity against queue depth.','Hit rate per replica and queue per replica on one chart. You need both.','Routing on cache alone. One popular prompt then melts one replica while others idle.','In the routing lab, create a hotspot, then fix it by changing one weight.'],
 19:['`--enable-expert-parallel`, with `--enable-eplb` to rebalance hot experts.','Step time spread across GPUs. The slowest one sets the pace.','Assuming load is even because GPU count is even. Routing is learned, so skew follows your traffic.','In the parallelism lab, push expert skew up and watch step time follow the busiest GPU.'],
@@ -198,6 +198,7 @@ const ASK = {
 31:'What are structured outputs in an LLM?', 32:'What is multi-LoRA serving?', 33:'How do agents and reasoning models change LLM serving?', 34:'What is multimodal serving for LLMs?', 35:'What is long-context serving for LLMs?',
 36:'What is pipeline parallelism in LLM serving?', 37:'What are EAGLE and MTP built-in drafting?', 38:'What are FP8 and FP4 formats in LLM inference?', 39:'What is wide expert parallelism in LLM serving?', 40:'How do you design a whole LLM serving stack?',
 };
+const LAB_NOTE = {6:'For batching, move “Requests per step”. That control is the batch size.'};
 const LAB_OF = {1:'tokens',2:'kv',3:'scheduler',4:'load',5:'tokens',6:'roofline',7:'kv',8:'kv',9:'scheduler',10:'scheduler',11:'scheduler',12:'scheduler',13:'paged',14:'paged',15:'parallel',16:'spec',17:'scheduler',18:'routing',19:'parallel',20:'load'};
 // Sources (rows of SOURCES in data_quiz.js) and a command to run for each idea. Flags and metric names were checked against the vLLM documentation on 22 December 2026.
 const M70='meta-llama/Llama-3.3-70B-Instruct', seen=m=>`curl -s localhost:8000/metrics | grep -E '${m}'`;
@@ -243,5 +244,5 @@ const REAL = {
 39:{src:[5,6],cfg:`vllm serve deepseek-ai/DeepSeek-V3 \\\n  --data-parallel-size 8 \\\n  --enable-expert-parallel \\\n  --enable-eplb`},
 40:{src:[4,7],cfg:`vllm serve ${M70} \\\n  --tensor-parallel-size 4 \\\n  --max-model-len 16384 \\\n  --max-num-seqs 128 \\\n  --max-num-batched-tokens 4096 \\\n  --gpu-memory-utilization 0.92 \\\n  --enable-prefix-caching`},
 };
-const CONCEPTS = ORIG.map(c=>({...c,...(FIXES[c.id]||{}),lab:LAB_OF[c.id],m:MASTER[c.id]})).concat(NEW);
+const CONCEPTS = ORIG.map(c=>({...c,...(FIXES[c.id]||{}),lab:LAB_OF[c.id],labNote:LAB_NOTE[c.id],m:MASTER[c.id]})).concat(NEW);
 CONCEPTS.forEach(c=>{ const [knob,watch,mistake,practice]=c.m; Object.assign(c,{knob,watch,mistake,practice,ask:ASK[c.id]},REAL[c.id]); });

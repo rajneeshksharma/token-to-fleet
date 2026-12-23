@@ -217,12 +217,25 @@ take:'The shelf is full. Write smaller notes.',ex:'Name the limit first: here it
 ['Speed up the network that carries the cache between them','The delay is before the cache exists.']],
 take:'Too many typists, not enough readers.',ex:'The right split depends on prompt length, answer length and hit rate, so it drifts. Watch queue depth per pool.'},
 ];
+// Something a backend engineer already runs, its nearest equivalent here, and the ideas that explain where the comparison stops.
+const BRIDGE = [
+['Kafka consumer lag','Requests waiting in the queue. `vllm:num_requests_waiting` is the lag metric: it grows when arrivals outrun the engine.',[26,28]],
+['Backpressure, or a bounded queue','Admission control. Refuse early with HTTP 503 instead of letting the queue grow.',[28]],
+['Kafka partitions keyed by user','Cache-aware routing. The same prefix goes to the same replica, so its KV cache is reused.',[18,13]],
+['Kafka producer batching (`linger.ms`)','Batching. A larger batch gives more tokens per second and a longer step for everyone in it.',[6,11]],
+['AWS Auto Scaling group','Replica autoscaling. A new replica needs minutes to load its weights, so scale early, on queue depth.',[29]],
+['AWS Application Load Balancer','The router in front of the replicas. Round robin wastes caches, so LLM routers score each replica by queue and prefix.',[18]],
+['ElastiCache, or any read-through cache','Prefix caching. The cached item is the computed state of a shared prompt prefix, kept in GPU memory.',[13]],
+['S3 or EBS as a cold tier','KV cache offloading to CPU memory, disk or the network.',[25]],
+['A P99 latency target on an API','Goodput. A request counts only if both its first token and its stream are on time.',[20,26]],
+['EC2 instance-hours on the bill','Cost per million tokens: GPU dollars per hour divided by useful tokens per hour.',[30]],
+];
 // symptom, how to confirm, first fix, concepts to read, the question people type into a search engine
 const TRIAGE = [
-['First word is slow, stream is fine','`request_queue_time` high → capacity. Low → prompt is long.','Prefix caching, then batch limits, then replicas',[9,13,12],'Why is my LLM slow to start answering?'],
+['First word is slow, stream is fine','`vllm:request_queue_time_seconds` high → capacity. Low → prompt is long.','Prefix caching, then batch limits, then replicas',[9,13,12],'Why is my LLM slow to start answering?'],
 ['Stream stutters now and then','P99 gap far above P50 gap, at moments when long prompts arrive','Lower `--max-num-batched-tokens`, then split pools',[22,17,10],'Why does my LLM stream stutter?'],
 ['Stream is slow for everybody','Steps are long. Compare batch size with the roofline corner','Lower precision, smaller batch limit, more GPUs per replica',[10,21,8],'Why is my LLM generating tokens slowly?'],
-['Answers pause halfway','`num_preemptions` rising, `kv_cache_usage_perc` near 1','Fewer sequences, 8-bit cache, more memory',[14,7],'Why do LLM answers pause halfway?'],
+['Answers pause halfway','`vllm:num_preemptions` rising, `vllm:kv_cache_usage_perc` near 1','Fewer sequences, 8-bit cache, more memory',[14,7],'Why do LLM answers pause halfway?'],
 ['Out of memory at startup','Weights plus reserve exceed GPU memory','Lower precision or more tensor-parallel GPUs',[2,8,15],'Why does my LLM server run out of GPU memory at startup?'],
 ['Throughput great, users unhappy','Goodput far below throughput','Lower batch limit, cap the queue',[20,28],'Why are users unhappy when LLM throughput looks great?'],
 ['One replica melts, others idle','Queue per replica is uneven, one hot prefix','Raise queue weight in the router, replicate the prefix',[18,13],'Why is one LLM replica overloaded while the others sit idle?'],

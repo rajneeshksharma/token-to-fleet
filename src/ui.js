@@ -9,7 +9,9 @@ const ms=s=>!isFinite(s)?'–':s>=100?n0(s)+' s':s>=1?s.toFixed(1)+' s':s>=0.1?M
 const gb=x=>x>=1000?(x/1000).toFixed(2)+' TB':x>=100?Math.round(x)+' GB':x>=1?x.toFixed(1)+' GB':x>=0.001?Math.round(x*1000)+' MB':'0 GB';
 const usd=x=>!isFinite(x)?'–':x>=100?'$'+n0(x):'$'+x.toFixed(2);
 const kfmt=x=>x>=1e6?(x/1e6).toFixed(x%1e6?1:0)+'M':x>=1e4?Math.round(x/1000)+'K':n0(x);
-let toastT; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2400); }
+// The text is removed as well as hidden, so screen readers and page readers do not find an old message on a later page.
+let toastT; function hideToast(){ const t=$('#toast'); clearTimeout(toastT); t.classList.remove('show'); t.textContent=''; }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(hideToast,2400); }
 function copy(text,msg){ const fb=()=>{ const a=document.createElement('textarea'); a.value=text; a.style.position='fixed'; a.style.opacity=0; document.body.append(a); a.select(); let ok=false; try{ok=document.execCommand('copy')}catch(e){} a.remove(); toast(ok?msg:'Copy was blocked. Select the text by hand.'); };
   if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(text).then(()=>toast(msg),fb); else fb(); }
 
