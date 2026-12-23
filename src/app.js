@@ -1,12 +1,12 @@
 const KEY='rks_serving_v3'; // unchanged, so progress from earlier copies still loads
-const blank=()=>({v:3,mastered:[],labs:{},quiz:{},cards:{},inc:{},streak:0,best:0,theme:null});
+const blank=()=>({v:3,mastered:[],labs:{},quiz:{},cards:{},inc:{},streak:0,best:0,theme:null,keys:true});
 function clean(d){ // accept only the shape we wrote
   if(!d||typeof d!=='object'||d.v!==3) return null; const s=blank(),ids=x=>Number.isInteger(+x)&&+x>=1&&+x<=40;
   s.mastered=(Array.isArray(d.mastered)?d.mastered:[]).map(Number).filter(ids);
   for(const l in d.labs||{}) if(LABS[l]){ s.labs[l]={}; LABS[l].goals.forEach(g=>{ if(d.labs[l][g[0]]) s.labs[l][g[0]]=1; }); }
   for(const k in d.quiz||{}){ const q=d.quiz[k]; if(QUIZ[+k]&&q){ const c={}; for(const x of 'stg') if(q.c&&Array.isArray(q.c[x])) c[x]=[+q.c[x][0]||0,+q.c[x][1]||0]; s.quiz[+k]={n:+q.n||0,ok:+q.ok||0,last:q.last===null?null:!!q.last,at:+q.at||0,c}; } }
   for(const k in d.cards||{}) if(ids(k)&&d.cards[k]) s.cards[+k]={box:clamp(Math.round(+d.cards[k].box)||0,0,6),due:+d.cards[k].due||0};
-  for(const i of INC) if(d.inc&&d.inc[i.id]) s.inc[i.id]=1; s.streak=+d.streak||0; s.best=+d.best||0; s.theme=['light','dark'].includes(d.theme)?d.theme:null; return s; }
+  for(const i of INC) if(d.inc&&d.inc[i.id]) s.inc[i.id]=1; s.streak=+d.streak||0; s.best=+d.best||0; s.theme=['light','dark'].includes(d.theme)?d.theme:null; s.keys=d.keys!==false; return s; }
 let S=blank();
 function load(){ try{ const r=clean(JSON.parse(localStorage.getItem(KEY)||'null')); if(r) S=r; else { const k=Object.keys(localStorage).find(x=>x.endsWith('_mastered_v1')),o=k?JSON.parse(localStorage.getItem(k)):null; if(Array.isArray(o)) S.mastered=o.filter(x=>Number.isInteger(x)&&x>=1&&x<=20); } }catch(e){} }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
@@ -73,10 +73,14 @@ function head(){ $('#mast').textContent=`${S.mastered.length} of 40`; }
 const HOME_TITLE=document.title;
 function route(keep){ const [,v,a]=location.hash.split('/'); const k=VIEWS[v]?v:'home'; const h=$('#view'); h.innerHTML=''; hideToast(); if(keep instanceof Event) h.focus({preventScroll:true}); delete h._key; VIEWS[k](h,a); $$('.nav a').forEach(x=>{ x.dataset.v===k?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'); }); head(); if(keep!==1) window.scrollTo(0,0); const t=$('h1',h)||$('h2',h); document.title=k==='home'?HOME_TITLE:(t?t.textContent+' | ':'')+'Token to Fleet'; }
 function theme(t){ document.documentElement.dataset.theme=t; $('#th').setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme'); if(PG.paint&&$('#pcv')) PG.paint(); }
-load(); theme(S.theme||'dark');
+load(); theme(S.theme||'dark'); showKeys();
 $('#th').onclick=()=>{ S.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'; save(); theme(S.theme); };
 $('#rdlg').addEventListener('close',e=>{ if(e.target.returnValue==='yes'){ const t=S.theme; S=blank(); S.theme=t; save(); RC.ses=RC.flash=RC.drill=null; route(); toast('Progress reset'); } e.target.returnValue=''; });
 window.addEventListener('storage',e=>{ if(e.key===KEY){ load(); theme(S.theme||'dark'); head(); } });
 window.addEventListener('hashchange',route); let rz,lastW=innerWidth; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(innerWidth!==lastW){ lastW=innerWidth; const [,v,a]=location.hash.split('/'); if(v==='labs'&&LABS[a]||v==='play') return route(1); } if(PG.paint&&$('#pcv')) PG.paint(); },120); });
-window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||$('#rdlg').open) return; const t=e.target.closest&&e.target.closest('button,a,summary'); const h=[$('#rb'),$('#qh'),$('#cq')].filter(x=>x&&x._key).pop(); if(!h) return; if(t&&(e.code==='Space'||e.key==='Enter')) return; h._key(e); });
+// Single-key shortcuts can be switched off, for people who use speech input or press keys by accident.
+function keysHTML(){ return `<label class="small muted keys"><input type="checkbox" ${S.keys?'checked':''}> Keyboard shortcuts</label>`; }
+function showKeys(){ document.documentElement.classList.toggle('nokeys',!S.keys); }
+document.addEventListener('change',e=>{ if(e.target.matches('.keys input')){ S.keys=e.target.checked; save(); showKeys(); } });
+window.addEventListener('keydown',e=>{ if(!S.keys||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||$('#rdlg').open) return; const t=e.target.closest&&e.target.closest('button,a,summary'); const h=[$('#rb'),$('#qh'),$('#cq')].filter(x=>x&&x._key).pop(); if(!h) return; if(t&&(e.code==='Space'||e.key==='Enter')) return; h._key(e); });
 route();

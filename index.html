@@ -32,6 +32,7 @@ p{margin:0;text-wrap:pretty} button,input,select,textarea{font:inherit;color:inh
 code{font-family:var(--mono);font-size:.89em;background:var(--rise);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.keys{display:inline-flex;gap:6px;align-items:center;margin-left:auto;cursor:pointer} .nokeys .opt kbd,.nokeys .keyhint{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--ink);color:var(--bg);padding:8px 14px;z-index:99}
 /* header */
@@ -1609,7 +1610,7 @@ const qStat=i=>S.quiz[i]||{n:0,ok:0,last:null,c:{}};
 
 function quizCard(host,qi,o={}){ // renders one question; o.done(correct,conf) after the answer
   const q=QUIZ[qi]; if(!q.ord) q.ord=[0,1,2,3]; const ord=q.ord=[...q.ord].sort(()=>Math.random()-.5); let pick=null;
-  host.innerHTML=`<div class="q"><h2>${esc(q.q)}</h2><div class="opts">${ord.map((k,i)=>`<button class="opt" data-k="${k}" aria-pressed="false"><kbd>${i+1}</kbd><span>${esc(q.a[k][0])}</span></button>`).join('')}</div><div class="cf"><p class="muted small" style="margin-bottom:10px">Choose an answer, then say how sure you are. That submits it.</p><div class="row">${[['s','I am sure'],['t','I think so'],['g','I am guessing']].map(([c,l])=>`<button class="btn" data-c="${c}" disabled>${l}</button>`).join('')}</div></div><div class="res" aria-live="polite"></div></div>`;
+  host.innerHTML=`<div class="q"><h2>${esc(q.q)}</h2><div class="opts">${ord.map((k,i)=>`<button class="opt" data-k="${k}" aria-pressed="false"><kbd>${i+1}</kbd><span>${esc(q.a[k][0])}</span></button>`).join('')}</div><div class="cf"><p class="muted small" style="margin-bottom:10px">Choose an answer, then say how sure you are. That submits it.<span class="keyhint"> Keys 1 to 4 choose an answer.</span></p><div class="row">${[['s','I am sure'],['t','I think so'],['g','I am guessing']].map(([c,l])=>`<button class="btn" data-c="${c}" disabled>${l}</button>`).join('')}${keysHTML()}</div></div><div class="res" aria-live="polite"></div></div>`;
   const opts=$$('.opt',host), choose=b=>{ if(pick===-1) return; pick=+b.dataset.k; opts.forEach(x=>x.setAttribute('aria-pressed',x===b)); $$('[data-c]',host).forEach(x=>x.disabled=false); };
   opts.forEach(b=>b.onclick=()=>choose(b));
   $$('[data-c]',host).forEach(b=>b.onclick=()=>{ const ok=pick===0,conf=b.dataset.c,my=pick; pick=-1; const st=qStat(qi); st.n++; if(ok) st.ok++; st.last=ok; st.at=Date.now(); (st.c[conf]=st.c[conf]||[0,0])[ok?0:1]++; S.quiz[qi]=st; save();
@@ -1647,7 +1648,7 @@ function rCards(h){ let f=RC.flash; if(!f||f.i>=f.list.length){ const due=dueCar
   const c=CONCEPTS[f.list[f.i]-1],cs=S.cards[c.id]||{box:0}; const iv=b=>BOX[Math.min(b,6)],dy=n=>n===1?'tomorrow':`in ${n} days`;
   h.innerHTML=`<div class="row small muted" style="justify-content:space-between;max-width:800px;margin-bottom:8px"><span>Card ${f.i+1} of ${f.list.length}</span><button class="link" id="stop">End session</button></div><div class="prog"><i style="width:${f.i/f.list.length*100}%"></i></div>
    <div class="card"><p class="muted small">Level ${c.level}, concept ${c.id}</p><h2>${c.title}</h2>${f.open?`<p class="lead" style="margin:16px 0 0">${c.easyMeaning}</p><dl><div><dt>You gain</dt><dd>${c.improves}</dd></div><div><dt>You pay</dt><dd>${c.getsWorse}</dd></div><div><dt>Knob to turn</dt><dd>${md(c.knob)}</dd></div><div><dt>In numbers</dt><dd>${c.unit}</dd></div></dl>`:`<p class="say muted">Three things to say aloud: what it is in plain words, what it costs you, and which knob controls it.</p>`}</div>
-   <div class="row" style="margin-top:18px">${f.open?`<button class="btn" data-r="0">1. Missed it, tomorrow</button><button class="btn" data-r="1">2. Partly, ${dy(Math.max(1,iv(cs.box)))}</button><button class="btn main" data-r="2">3. Knew it, ${dy(iv(cs.box+1))}</button>`:'<button class="btn main" id="flip">Turn the card</button><span class="small muted">or press Space</span>'}</div>`;
+   <div class="row" style="margin-top:18px">${f.open?`<button class="btn" data-r="0">1. Missed it, tomorrow</button><button class="btn" data-r="1">2. Partly, ${dy(Math.max(1,iv(cs.box)))}</button><button class="btn main" data-r="2">3. Knew it, ${dy(iv(cs.box+1))}</button>`:'<button class="btn main" id="flip">Turn the card</button><span class="small muted keyhint">or press Space</span>'}${keysHTML()}</div>`;
   const flip=()=>{ f.open=true; rCards(h); }, rate=r=>{ const b=r===0?0:r===1?Math.max(0,cs.box):Math.min(6,cs.box+1); S.cards[c.id]={box:r===0?0:b,due:today()+Math.max(1,iv(b))*DAY}; save(); f.i++; f.open=false; rCards(h); };
   $('#stop',h).onclick=()=>{ RC.flash=null; rCards(h); }; if(!f.open) $('#flip',h).onclick=flip; $$('[data-r]',h).forEach(b=>b.onclick=()=>rate(+b.dataset.r));
   h._key=e=>{ if(!f.open&&(e.code==='Space'||e.key==='Enter')){ e.preventDefault(); flip(); } else if(f.open&&'123'.includes(e.key)&&e.key){ e.preventDefault(); rate(+e.key-1); } }; }
@@ -1724,14 +1725,14 @@ function viewSearch(host,a){ let q=''; try{ q=decodeURIComponent(a||''); }catch(
   inp.value=q; inp.oninput=()=>{ history.replaceState(null,'','#/search/'+encodeURIComponent(inp.value)); paint(); }; paint(); inp.focus(); }
 
 const KEY='rks_serving_v3'; // unchanged, so progress from earlier copies still loads
-const blank=()=>({v:3,mastered:[],labs:{},quiz:{},cards:{},inc:{},streak:0,best:0,theme:null});
+const blank=()=>({v:3,mastered:[],labs:{},quiz:{},cards:{},inc:{},streak:0,best:0,theme:null,keys:true});
 function clean(d){ // accept only the shape we wrote
   if(!d||typeof d!=='object'||d.v!==3) return null; const s=blank(),ids=x=>Number.isInteger(+x)&&+x>=1&&+x<=40;
   s.mastered=(Array.isArray(d.mastered)?d.mastered:[]).map(Number).filter(ids);
   for(const l in d.labs||{}) if(LABS[l]){ s.labs[l]={}; LABS[l].goals.forEach(g=>{ if(d.labs[l][g[0]]) s.labs[l][g[0]]=1; }); }
   for(const k in d.quiz||{}){ const q=d.quiz[k]; if(QUIZ[+k]&&q){ const c={}; for(const x of 'stg') if(q.c&&Array.isArray(q.c[x])) c[x]=[+q.c[x][0]||0,+q.c[x][1]||0]; s.quiz[+k]={n:+q.n||0,ok:+q.ok||0,last:q.last===null?null:!!q.last,at:+q.at||0,c}; } }
   for(const k in d.cards||{}) if(ids(k)&&d.cards[k]) s.cards[+k]={box:clamp(Math.round(+d.cards[k].box)||0,0,6),due:+d.cards[k].due||0};
-  for(const i of INC) if(d.inc&&d.inc[i.id]) s.inc[i.id]=1; s.streak=+d.streak||0; s.best=+d.best||0; s.theme=['light','dark'].includes(d.theme)?d.theme:null; return s; }
+  for(const i of INC) if(d.inc&&d.inc[i.id]) s.inc[i.id]=1; s.streak=+d.streak||0; s.best=+d.best||0; s.theme=['light','dark'].includes(d.theme)?d.theme:null; s.keys=d.keys!==false; return s; }
 let S=blank();
 function load(){ try{ const r=clean(JSON.parse(localStorage.getItem(KEY)||'null')); if(r) S=r; else { const k=Object.keys(localStorage).find(x=>x.endsWith('_mastered_v1')),o=k?JSON.parse(localStorage.getItem(k)):null; if(Array.isArray(o)) S.mastered=o.filter(x=>Number.isInteger(x)&&x>=1&&x<=20); } }catch(e){} }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
@@ -1798,12 +1799,16 @@ function head(){ $('#mast').textContent=`${S.mastered.length} of 40`; }
 const HOME_TITLE=document.title;
 function route(keep){ const [,v,a]=location.hash.split('/'); const k=VIEWS[v]?v:'home'; const h=$('#view'); h.innerHTML=''; hideToast(); if(keep instanceof Event) h.focus({preventScroll:true}); delete h._key; VIEWS[k](h,a); $$('.nav a').forEach(x=>{ x.dataset.v===k?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'); }); head(); if(keep!==1) window.scrollTo(0,0); const t=$('h1',h)||$('h2',h); document.title=k==='home'?HOME_TITLE:(t?t.textContent+' | ':'')+'Token to Fleet'; }
 function theme(t){ document.documentElement.dataset.theme=t; $('#th').setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme'); if(PG.paint&&$('#pcv')) PG.paint(); }
-load(); theme(S.theme||'dark');
+load(); theme(S.theme||'dark'); showKeys();
 $('#th').onclick=()=>{ S.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'; save(); theme(S.theme); };
 $('#rdlg').addEventListener('close',e=>{ if(e.target.returnValue==='yes'){ const t=S.theme; S=blank(); S.theme=t; save(); RC.ses=RC.flash=RC.drill=null; route(); toast('Progress reset'); } e.target.returnValue=''; });
 window.addEventListener('storage',e=>{ if(e.key===KEY){ load(); theme(S.theme||'dark'); head(); } });
 window.addEventListener('hashchange',route); let rz,lastW=innerWidth; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(innerWidth!==lastW){ lastW=innerWidth; const [,v,a]=location.hash.split('/'); if(v==='labs'&&LABS[a]||v==='play') return route(1); } if(PG.paint&&$('#pcv')) PG.paint(); },120); });
-window.addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||$('#rdlg').open) return; const t=e.target.closest&&e.target.closest('button,a,summary'); const h=[$('#rb'),$('#qh'),$('#cq')].filter(x=>x&&x._key).pop(); if(!h) return; if(t&&(e.code==='Space'||e.key==='Enter')) return; h._key(e); });
+// Single-key shortcuts can be switched off, for people who use speech input or press keys by accident.
+function keysHTML(){ return `<label class="small muted keys"><input type="checkbox" ${S.keys?'checked':''}> Keyboard shortcuts</label>`; }
+function showKeys(){ document.documentElement.classList.toggle('nokeys',!S.keys); }
+document.addEventListener('change',e=>{ if(e.target.matches('.keys input')){ S.keys=e.target.checked; save(); showKeys(); } });
+window.addEventListener('keydown',e=>{ if(!S.keys||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||$('#rdlg').open) return; const t=e.target.closest&&e.target.closest('button,a,summary'); const h=[$('#rb'),$('#qh'),$('#cq')].filter(x=>x&&x._key).pop(); if(!h) return; if(t&&(e.code==='Space'||e.key==='Enter')) return; h._key(e); });
 route();
 
 </script>
