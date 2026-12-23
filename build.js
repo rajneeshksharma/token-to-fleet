@@ -87,13 +87,17 @@ ${r[3].map(id => CONCEPTS[id - 1]).map(c => `<section class="master"><h2><a href
   });
   out['questions/index.html'] = page('questions/', 'Common LLM serving problems and their first fix', 'Ten things that go wrong when you serve a large language model: slow first token, stuttering streams, out of memory, high cost, broken JSON. How to confirm each cause and what to fix first.', `<h1 class="page">Common LLM serving problems</h1><p class="intro">Ten things that go wrong on a real server. Each page says how to confirm the cause, what to fix first, and which ideas explain it.</p>
 <div class="lablist" style="margin-top:32px">${TRIAGE.map(r => `<a href="${slug(r)}.html"><h2>${esc(r[4])}</h2><p>${esc(r[0])}.</p><small>First fix: ${md(r[2])}</small></a>`).join('')}</div>`, esc);
-  out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'learn/', ...CONCEPTS.map(file), 'questions/', ...TRIAGE.map(qfile), 'how-to-run.html'].map(u => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`;
+  const onDisk = f => fs.existsSync(path.join(__dirname, f)) ? fs.readFileSync(path.join(__dirname, f), 'utf8') : null, oldMap = onDisk('sitemap.xml') || '', today = new Date().toISOString().slice(0, 10);
+  const dated = u => { const f = u === '' || u.endsWith('/') ? u + 'index.html' : u, made = f === 'index.html' ? build() : out[f]; if (made === undefined) return '';
+    const old = oldMap.split(`<loc>${SITE}${u}</loc><lastmod>`)[1]; return `<lastmod>${lastmod(made, onDisk(f), old && old.slice(0, 10), today)}</lastmod>`; };
+  out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'learn/', ...CONCEPTS.map(file), 'questions/', ...TRIAGE.map(qfile), 'how-to-run.html'].map(u => `<url><loc>${SITE}${u}</loc>${dated(u)}</url>`).join('\n')}\n</urlset>\n`;
   out['robots.txt'] = `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`;
   return out;
 }
+function lastmod(made, saved, previous, today) { return made === saved && previous ? previous : today; }
 if (require.main === module) {
   const out = { 'index.html': build(), ...pages() };
   for (const f in out) { fs.mkdirSync(path.dirname(path.join(__dirname, f)), { recursive: true }); fs.writeFileSync(path.join(__dirname, f), out[f]); }
   console.log(`index.html written, ${(out['index.html'].length / 1024).toFixed(0)} KB, plus ${Object.keys(out).length - 1} search files`);
 }
-module.exports = { build, pages, ORDER, SITE, KEY };
+module.exports = { build, pages, lastmod, ORDER, SITE, KEY };

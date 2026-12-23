@@ -190,3 +190,13 @@ test('routing lab: a miss penalty scaled by prompt length helps at weight 1, and
   assert.ok(known.long > assumed.long + 0.1, 'long prompts pay for it');
   assert.ok(Number.isNaN(routeSim('kv', 1, 100, 80).p95Short), 'no short prompts, no P95 for them');
 });
+test('sitemap: lastmod moves only when the page changes', () => {
+  const { pages, lastmod, SITE } = require('../build.js'), map = pages()['sitemap.xml'], today = new Date().toISOString().slice(0, 10);
+  assert.strictEqual(lastmod('<p>same</p>', '<p>same</p>', '2026-12-01', today), '2026-12-01', 'an unchanged page keeps its date');
+  assert.strictEqual(lastmod('<p>new</p>', '<p>old</p>', '2026-12-01', today), today, 'a changed page gets today');
+  assert.strictEqual(lastmod('<p>new</p>', null, undefined, today), today, 'a new page gets today');
+  const dated = [...map.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod><\/url>/g)];
+  assert.strictEqual(dated.length, map.match(/<loc>/g).length - 1, 'every generated page has a date; how-to-run.html is written by hand and has none');
+  dated.forEach(([, url, date]) => assert.ok(date <= today, `${url} is dated in the future: ${date}`));
+  assert.ok(map.includes(`<url><loc>${SITE}how-to-run.html</loc></url>`));
+});
