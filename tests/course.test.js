@@ -180,3 +180,9 @@ test('routing lab: spreading the big customer hides thrash behind the overall hi
   assert.ok(middle.other > eager.other + 0.3, 'a middle weight keeps the other customers warm');
   assert.ok(pinned.other > middle.other && pinned.busy > 0.6, 'pinning keeps caches and makes a hotspot');
 });
+test('routing lab: a miss penalty scaled by prompt length helps at weight 1, and a high flat weight can still beat it', () => {
+  const { routeSim, routeMeanP95 } = new Function(['data_concepts_core.js', 'data_concepts.js', 'ui.js', 'engine.js', 'labs.js'].map(read).join('\n') + ';return {routeSim,routeMeanP95}')();
+  assert.deepStrictEqual(routeSim('kv', 1, 60, 80, undefined, 11), routeSim('kv', 1, 60, 80), 'equal prompts and seed 11 stay the default');
+  assert.ok(routeMeanP95(1, 40, 70, 'len') < routeMeanP95(1, 40, 70, 'flat') - 0.1, 'at weight 1 the router that knows each length is faster');
+  assert.ok(routeMeanP95(3, 20, 90, 'len') > routeMeanP95(3, 20, 90, 'flat'), 'at weight 3 the flat guess wins');
+});
