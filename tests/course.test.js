@@ -165,3 +165,11 @@ test('field guide metrics carry the vllm: prefix, and backend equivalents point 
   [...TRIAGE.flatMap(r => [r[1], r[2]]), ...BRIDGE.map(r => r[1])].forEach(s => (s.match(/`[^`]+`/g) || []).forEach(m => assert.match(m, /^`(vllm:[a-z_]+|--[a-z-]+)`$/, `${m} is neither a vllm: metric nor a flag`)));
   BRIDGE.forEach(r => { assert.ok(r[0] && r[1] && r[2].length, r[0]); r[2].forEach(i => assert.ok(CONCEPTS[i - 1], `${r[0]}: idea ${i}`)); });
 });
+test('text keeps a contrast of at least 4.5 to 1 in both themes', () => {
+  const css = read('style.css'), vars = block => Object.fromEntries([...block.matchAll(/--([a-z0-9]+):#([0-9a-f]{6}|[0-9a-f]{3})\b/g)].map(m => [m[1], '#' + (m[2].length === 3 ? m[2].replace(/./g, '$&$&') : m[2])]));
+  const dark = vars(css.slice(css.indexOf(':root{'), css.indexOf(':root[data-theme=light]'))), light = { ...dark, ...vars(css.slice(css.indexOf(':root[data-theme=light]'), css.indexOf('*{box-sizing'))) };
+  const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const pairs = [...['ink', 'ink2', 'ink3', 'good', 'bad'].flatMap(f => ['bg', 'surf', 'rise'].map(b => [f, b])), ...['wt', 'kv', 'pre', 'dec'].map(b => ['onfill', b]), ['bg', 'ink'], ['ink', 'line2']];
+  for (const [name, t] of [['dark', dark], ['light', light]]) for (const [f, b] of pairs) assert.ok(ratio(t[f], t[b]) >= 4.5, `${name}: --${f} on --${b} is ${ratio(t[f], t[b]).toFixed(2)} to 1`);
+});
