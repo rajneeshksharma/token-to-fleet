@@ -1,5 +1,5 @@
 const LABS={};
-const defLab=(id,o)=>LABS[id]={id,...o};
+const defLab=(id,o)=>LABS[id]={id,name:o.title,...o}; // name is the title used in lists and search, when the heading says something else
 const BASE70=()=>({...DEFAULT_CFG});
 
 /* 1 ---------- tokens */
@@ -90,7 +90,7 @@ defLab('scheduler',{ title:'Four ways to schedule the same seven requests', conc
     draw(); } });
 
 /* 4 ---------- paged */
-defLab('paged',{ title:'KV cache as blocks', concepts:[13,14], ask:'Why did one memory idea multiply how many users fit?',
+defLab('paged',{ title:'KV cache as blocks', concepts:[14,13], ask:'Why did one memory idea multiply how many users fit?',
   see:'The grid is GPU memory cut into 32 blocks. A letter shows which chat owns a block. White blocks are a system prompt that several chats share. Hatched blocks are reserved but empty.',
   steps:['In “Reserve up front”, add chats until one is refused. Count the hatched blocks.','Switch to “Blocks on demand” and add the same chats.','Finish the oldest chat, then add another. Watch it fill the holes.','Turn on the shared prompt.'],
   prod:'Blocks usually hold 16 tokens. A small table maps each chat’s pages to physical blocks, which is what makes sharing a prefix free. When blocks run out, the engine pauses a chat and recomputes it later.',
@@ -113,7 +113,60 @@ defLab('paged',{ title:'KV cache as blocks', concepts:[13,14], ask:'Why did one 
       $('.say',root).innerHTML=msg; if(v.mode==='page'&&chats.length>=7) goal('six'); if(v.share&&chats.length>=5) goal('share'); }
     reset(); add(); add(); draw(); } });
 
-/* 5 ---------- parallel */
+/* 5 ---------- prompt order */
+const ORDER_SPEED=12000, ORDER_PRICE=.3; // prefill tokens per second for one request, and dollars per million prefill tokens that need no computing
+// One agent prompt as six blocks: id, name, sub-label, tokens, and whether the text is the same in every request.
+const ORDER_BLOCKS=[['sys','System prompt','“You are a support agent…”',800,true],['tools','Tool definitions','12 tools, JSON schemas',1200,true],['shots','Few-shot examples','3 solved tickets',600,true],['time','Timestamp + user ID','2026-12-26 09:01 · user_4821',20,false],['doc','Retrieved doc','different chunk per query',400,false],['user','User message','“My invoice looks wrong”',150,false]].map(([id,name,sub,tok,stable])=>({id,name,sub,tok,stable}));
+// Round 2 keeps the six blocks and changes the traffic: each tenant has its own tools, and every query gets the same policy document.
+// The timestamp and the user message change in both rounds, so every order has a first block that changes.
+const ORDER_TWIST={tools:{name:'Tool definitions — per-tenant set',sub:'a different set for each tenant',stable:false},doc:{name:'Shared policy doc',sub:'the same text for every query',stable:true}};
+const ORDER_PRESETS={first:['time','sys','tools','shots','doc','user'],typical:['sys','time','tools','shots','doc','user'],stable:['sys','tools','shots','time','doc','user']};
+function orderSim(order,round,perDay){ const blocks=order.map(id=>{ const b=ORDER_BLOCKS.find(x=>x.id===id); return round===2?{...b,...ORDER_TWIST[id]}:b; }),sum=a=>a.reduce((s,b)=>s+b.tok,0),n=blocks.findIndex(b=>!b.stable),hit=sum(blocks.slice(0,n)),total=sum(blocks),max=sum(blocks.filter(b=>b.stable));
+  return {rows:blocks.map((b,i)=>({...b,hit:i<n,breaker:!b.stable&&blocks.slice(i+1).some(x=>x.stable)})),hit,total,max,rate:hit/total,ttft:hit/ORDER_SPEED,cost:hit*perDay/1e6*ORDER_PRICE}; }
+const orderMove=(order,i,d)=>{ const j=i+d; if(j<0||j>=order.length) return order; const o=[...order]; [o[i],o[j]]=[o[j],o[i]]; return o; };
+const ORDER_LIMIT=3, ORDER_PER_DAY=5e4, ORDER_NAMES={first:['😬','Timestamp first'],typical:['😐','Typical agent prompt'],stable:['✅','Stable-first']};
+const orderPc=r=>Math.round(r.rate*100)+'%', orderAt=k=>orderSim(ORDER_PRESETS[k],1,ORDER_PER_DAY), ORDER_BEST=orderAt('stable'), ORDER_CLOCK=orderAt('first').rows[0];
+// Round 1 is cleared when every stable block comes first within the move limit, in a run that did not start from an order already solved.
+// was: it was cleared earlier in the same run, and stays so until the blocks are loaded again.
+const orderWon=(r,round,fair,moves,was)=>was||round===1&&fair&&r.hit===r.max&&moves<=ORDER_LIMIT;
+// The line under the blocks. won: round 1's rule was met since the blocks were last loaded.
+function orderSay(r,round,won){ const first=r.rows[0],party='<span aria-hidden="true">🎉 </span>',flip=round===2&&r.rows.find(b=>!b.stable).id==='tools'?' Yesterday’s stable block is today’s cache-breaker.':'';
+  if(r.hit===r.max) return round===2?`<b>${party}Round 2 cleared: ${orderPc(r)} is the ceiling for this traffic.</b> Every token that can be reused now comes first. Stability is a property of your traffic, not of the block.`
+    :won?`<b>${party}Challenge cleared: &gt;80% hit.</b> Novel tokens are as late as they can be. You moved the timestamp below ${n0(r.max)} stable tokens. That one move is the whole lab.`
+    :`<b>&gt;80% hit.</b> Novel tokens are as late as they can be. The challenge starts from the typical prompt: press Reset and clear it in ${ORDER_LIMIT} moves or fewer.`;
+  if(!r.hit) return `<b>0% — one ${n0(first.tok)}-token ${first.id==='time'?'timestamp':'block'} just invalidated ${n0(r.max)} reusable tokens.</b>${flip}`;
+  return (r.rate<.5?'<b>Mostly recomputed.</b> Find the first block that changes every request — everything below it misses.':'<b>Partial hit</b> — something volatile is still sitting above stable blocks.')+flip; }
+// fluid: the lab lays out with CSS alone, so a new window width does not rebuild it and the learner keeps the round and the moves.
+defLab('order',{ name:'Reorder the prompt, keep the cache', kicker:'Lab · Ideas 13 + 18', title:'Novel tokens as late as possible', concepts:[13,18], lesson:13, fluid:true, ask:'Same words, different order. Why does the cache reuse most of one prompt and none of the other?',
+  lede:`<p style="margin-bottom:10px">Same agent prompt, three orderings. Prefix caching reuses the longest beginning shared with the previous request — and it stops at the first token that changes, even if everything after it is identical. Reorder the blocks and watch the hit rate.</p><p style="margin-bottom:10px">By the end you can look at any prompt template and move every changing field below the last fixed line — and predict the cache-hit rate before you measure it.</p><p class="small muted">Prerequisites: <a href="#/learn/7">Idea 7 (KV cache)</a>, <a href="#/learn/13">Idea 13 (prefix caching)</a>. Time: about 4 minutes.</p><div class="fact"><b>In numbers</b><span>Hit rate ${orderPc(orderAt('first'))} → ${orderPc(orderAt('typical'))} → ${orderPc(ORDER_BEST)} across the three presets below; the only difference is order. Stable-first at ${n0(ORDER_PER_DAY)} requests a day saves about ${n0(ORDER_BEST.ttft*1000)} ms of TTFT per request and about $${n0(ORDER_BEST.cost)} a day of prefill.</span></div>`,
+  pitch:[['Picture it','Like photocopying a standard 10-page legal boilerplate header once in the morning — then stamping today’s date on page one. Now nothing can be reused, because page one is never the same twice.'],['You gain',`Up to ${orderPc(ORDER_BEST)} of this prompt’s prefill skipped; TTFT and prefill cost fall with every reused token.`],['You pay','Nothing in model quality — this is the rare free optimisation. You pay in discipline: every template change must keep fixed text first.']],
+  see:'Each row is one block of the same agent prompt, top to bottom as the server reads it. The cache stops at the first row that changes every request. Every row under it is read again, stable or not. The bar splits the prompt into tokens reused, stable tokens read again, and tokens that are new every time. TTFT is the time to first token.',
+  steps:[`Press “Timestamp first”. One ${ORDER_CLOCK.tok}-token block at the top throws away ${n0(ORDER_BEST.hit)} tokens of cache.`,`Round 1: press Reset, then fix the typical prompt in ${ORDER_LIMIT} moves or fewer. Each press of ↑ or ↓ is one move.`,'Move the requests-per-day slider. The cost changes. The hit rate and TTFT do not.','Open Round 2. Before you move anything, add up the stable tokens and predict the best hit rate. Then reach it.'],
+  prod:'Engines compare prompts in small blocks of tokens, from the first token on, so one changed token near the top makes every later block miss. A date, a request ID or the user’s name at the top of a system prompt does exactly that. Move them to the last message. Order the rest by how widely it is shared: text for everyone first, then text for one tenant, then text for one user, then text for one request. Requests from the same tenant then still share that tenant’s tools. Round 2 compares each request only with the one before it, so it cannot show this: on a real server the per-tenant tools go right after the shared text, before the timestamp.',
+  goals:[['zero',`Lose the whole cache to one ${ORDER_CLOCK.tok}-token block`,'Put the timestamp first.'],['fix',`Round 1: pass 80% hits in ${ORDER_LIMIT} moves or fewer`,'Press Reset first. Only one block is out of place.'],['twist','Round 2: reach the highest hit rate this traffic allows','The tools now change. The policy doc does not.']],
+  mount(root,goal){ const v={round:1,preset:'typical',req:ORDER_PER_DAY}; let order,moves,fair,cleared,moved,again,note,said='';
+    root.innerHTML=`<div class="labgrid ord"><div class="ctls"></div><div><div class="st"></div><div class="bd"></div><p class="small muted" style="margin-top:12px">*Assumes ${n0(ORDER_SPEED)} prefill tokens/sec for one request. †Assumes avoided prefill compute at ${usd(ORDER_PRICE)} per 1M tokens. Teaching assumptions, not a benchmark — your server will differ; the ordering lesson won’t.</p><p class="rb"></p><div class="row"><b class="num mv"></b><button class="btn" data-a="reset">Reset</button></div><ol class="pb" role="list" aria-label="Prompt blocks, in the order the server reads them"></ol><p class="say" aria-live="polite"></p></div></div>`;
+    const load=(o,msg)=>{ const r=orderSim(o,v.round,v.req); order=o; moves=0; cleared=again=false; moved=''; note=msg; fair=r.hit<r.max; }, begin=msg=>load(v.round===1?ORDER_PRESETS.typical:ORDER_PRESETS.stable,msg);
+    const ui=controls($('.ctls',root),[{k:'round',type:'seg',label:'Challenge',opts:[[1,'Round 1'],[2,'Round 2']]},{k:'preset',type:'seg',label:'Start from',opts:Object.keys(ORDER_PRESETS).map(k=>[k,`<span aria-hidden="true">${ORDER_NAMES[k][0]}</span> ${ORDER_NAMES[k][1]} (${orderPc(orderAt(k))})`])},{k:'req',type:'range',min:1000,max:500000,step:1000,label:'Requests per day'}],v,k=>{ if(k==='round') begin(`Round ${v.round}.`); if(k==='preset') load(ORDER_PRESETS[v.preset],`${ORDER_NAMES[v.preset][1]} loaded.`); draw(); });
+    $('[data-a=reset]',root).onclick=()=>{ begin('Reset.'); draw(); };
+    // After a move the page scrolls by the distance the block travelled, so its button stays under the pointer and a second press moves the same block on.
+    // Where the page cannot scroll that far, the pointer is left over another block's button. The later clicks of a double or triple click (e.detail above 1) that follows a move then still mean the block that just moved, and do nothing once it is first or last. Every other click means the button under the pointer.
+    $('.pb',root).onclick=e=>{ const hit=e.target.closest('button[data-d]'),redo=!!hit&&again&&e.detail>1&&hit.dataset.id!==moved,b=redo?$(`[data-id="${moved}"][data-d="${hit.dataset.d}"]:not(:disabled)`,root):hit; again=!!b||redo; if(!b) return;
+      const d=+b.dataset.d,i=order.indexOf(b.dataset.id),y=hit.getBoundingClientRect().top; order=orderMove(order,i,d); moves++; moved=b.dataset.id; note=`${b.dataset.n} is now block ${i+d+1} of ${order.length}.`; draw();
+      const same=$(`[data-id="${moved}"][data-d="${d}"]`,root); (same.disabled?$(`[data-id="${moved}"]:not(:disabled)`,root):same).focus({preventScroll:true}); scrollBy(0,same.getBoundingClientRect().top-y); };
+    function draw(){ const r=orderSim(order,v.round,v.req),pc=orderPc(r),parts=[['c-dec',r.hit,'Reused from the cache'],['c-waste',r.max-r.hit,'Stable, but read again'],['c-pre',r.total-r.max,'New every request']]; cleared=orderWon(r,v.round,fair,moves,cleared);
+      const status=`Hit rate ${pc} · Moves: ${moves}${v.round===2||!fair?'':moves<=ORDER_LIMIT?` of ${ORDER_LIMIT}`:cleared?'':` (limit ${ORDER_LIMIT})`}`;
+      v.preset=v.round===1&&Object.keys(ORDER_PRESETS).find(k=>ORDER_PRESETS[k].join()===order.join())||''; ui.sync(); $('[data-k=preset]',root).hidden=v.round===2;
+      $('.st',root).innerHTML=statsHTML([['Cache-hit rate',pc,'',r.hit===r.max?'good':r.hit?'':'bad'],['Tokens reused per request',`${n0(r.hit)} of ${n0(r.total)}`],['TTFT saved per request*',n0(r.ttft*1000)+' ms'],['Prefill cost saved per day†',usd(r.cost)]]);
+      $('.bd',root).innerHTML=`<div class="bar" role="img" aria-label="${parts.map(p=>`${p[2]}: ${n0(p[1])} tokens`).join(', ')}">${parts.filter(p=>p[1]).map(p=>`<div class="${p[0]}" style="width:${p[1]/r.total*100}%">${p[1]/r.total>.14?n0(p[1]):''}</div>`).join('')}</div>${legendHTML(parts.map(p=>[p[0],p[2]]))}`;
+      $('.rb',root).innerHTML=v.round===1?`<b>Round 1: fix the typical prompt.</b> Pass 80% hits in ${ORDER_LIMIT} moves or fewer. Each press of ↑ or ↓ is one move.`:'<b>Round 2: what is actually stable?</b> Same blocks, new traffic. Every request now comes from a different tenant than the one before, each with its own tool set, and the retrieved doc is one shared policy doc. Work out the best order again.';
+      $('.pb',root).innerHTML=r.rows.map((b,i)=>`<li class="${b.hit?'':'miss'}${b.id===moved?' hot':''}"><div class="mvb">${[[-1,'up','↑',i>0],[1,'down','↓',i<r.rows.length-1]].map(([d,w,a,on])=>`<button class="btn" data-id="${b.id}" data-n="${b.name}" data-d="${d}" aria-label="Move ${b.name} ${w}"${on?'':' disabled'}>${a}</button>`).join('')}</div><div class="bx"><div class="nm"><b>${b.name}</b><span>${b.sub}</span></div><div class="tg"><span class="num">${n0(b.tok)} tokens</span><span>${b.stable?'STABLE':'CHANGES EVERY REQUEST'}</span><b class="${b.hit?'good':'bad'}">${b.hit?'✓ CACHE HIT':'✗ RECOMPUTED'}${b.breaker?' · CACHE BREAKER':''}</b></div></div></li>`).join('');
+      $('.mv',root).textContent=status;
+      const say=`<span class="vh">${note} ${status}. </span>${orderSay(r,v.round,cleared)}`; if(say!==said) $('.say',root).innerHTML=said=say;
+      if(v.round===1&&order[0]==='time') goal('zero'); if(cleared) goal('fix'); if(v.round===2&&r.hit===r.max) goal('twist'); }
+    begin(''); draw(); } });
+
+/* 6 ---------- parallel */
 defLab('parallel',{ title:'Splitting one model across GPUs', concepts:[15,19,36,39], ask:'When do more GPUs make a reply faster, and when do they only add traffic?',
   see:'Bars show how busy each GPU is. The strip underneath is one step of work: green is maths, hatching is time spent waiting on the network or on a slower neighbour.',
   steps:['Tensor split on NVLink: go from 1 to 8 GPUs.','Change the link to 25 Gb Ethernet and change nothing else.','Try pipeline stages on the same slow link and compare tokens per second.','Expert split: raise the skew.'],
@@ -134,7 +187,7 @@ defLab('parallel',{ title:'Splitting one model across GPUs', concepts:[15,19,36,
       if(v.g===8&&v.way==='tp'&&r.step>one.step) goal('slow'); if(v.way==='pp'&&v.link==='eth'&&v.g===8&&r.tput>5*calc('tp',8,'eth',0).tput) goal('pp'); if(v.way==='ep'&&mx>=2) goal('hot'); }
     draw(); } });
 
-/* 6 ---------- routing */
+/* 7 ---------- routing */
 const ROUTE_COLD=.8,ROUTE_MIXED=[.8,.2,.2,.8,1.6,1.6],ROUTE_SHORT=[1,2],ROUTE_LONG=[4,5];
 function routeSim(pol,w,hot,load,mix,seed=11){ const R=rng(seed),C=3,cap=2,reps=Array.from({length:C},()=>({free:0,cache:[],jobs:[],n:0})); let t=0,hit=0,otherHit=0,otherN=0; const lat=[],latShort=[],latLong=[],WARM=.06,WORK=.28,cold=ten=>mix?ROUTE_MIXED[ten]:ROUTE_COLD,guess=ten=>mix==='len'?cold(ten):ROUTE_COLD; const n=90,mean=1/(load/100*C/(WORK+.25));
   for(let i=0;i<n;i++){ t+=-Math.log(1-R())*mean; const u=R()*100,ten=u<hot?0:1+Math.floor(R()*5); let j;
@@ -149,7 +202,7 @@ function routeMixHTML(v){ const flat=routeMeanP95(v.w,v.hot,v.load,'flat'),len=r
 defLab('routing',{ title:'Which replica gets the request?', concepts:[18,13], ask:'Send people where their history already is, or where the line is shortest?',
   see:'Three identical replicas serve customers who each have a long, fixed prompt. A replica remembers two of those prompts. Amber is reading a prompt from scratch, green is everything else. Lots of amber means wasted work.',
   steps:['Compare round-robin with shortest queue. Neither knows about the cache.','Switch to cache-aware and look at how much amber disappears.','Make one customer dominate, then push cache weight to the maximum.','Keep that customer and drop the weight to 0. Compare overall hits with hits for the other customers.','Mix the prompt lengths with cache-aware routing. Compare the router that assumes one length with the one that knows each length, at weight 1 and again at weight 3.'],
-  prod:'llm-d and NVIDIA Dynamo score replicas on both signals. Add replicas and a plain round-robin balancer quietly loses most of your cache hits, which is why first-token time can get worse as you scale out.',
+  prod:'llm-d and NVIDIA Dynamo score replicas on both signals. Add replicas and a plain round-robin balancer quietly loses most of your cache hits, which is why first-token time can get worse as you scale out. Routing only helps if there is a hit to route to — <a href="#/labs/order">try the ordering lab</a>.',
   goals:[['hit','Reach a cache hit rate over 80%','Cache-aware.'],['hot','Send more than 60% of requests to one replica','One big customer, cache weight at maximum.'],['bal','With one customer at 60% or more, keep P95 under 1 second at 80% load or higher','A middle weight.']],
   mount(root,goal){ const v={pol:'rr',w:1,hot:20,load:70,mix:''};
     root.innerHTML=`<div class="labgrid"><div class="ctls"></div><div><div class="st"></div><div class="gantt"></div>${legendHTML([['c-pre','Reading a prompt from scratch'],['c-dec','Cached read and reply']])}<div class="tb scroll" tabindex="0" role="region" aria-label="Routing rules compared" style="margin-top:18px"></div><p class="say"></p><div class="mix"></div></div></div>`;
@@ -163,7 +216,7 @@ defLab('routing',{ title:'Which replica gets the request?', concepts:[18,13], as
       if(s.hit>.8) goal('hit'); if(s.busy>.6) goal('hot'); if(v.hot>=60&&v.load>=80&&s.p95<1) goal('bal'); }
     draw(); } });
 
-/* 7 ---------- speculation */
+/* 8 ---------- speculation */
 defLab('spec',{ title:'Guess ahead, then check', concepts:[16,37], ask:'When does guessing the next words save time, and when does it waste it?',
   see:'A small drafter proposes several words. The large model checks them all in one pass, keeps the correct ones, and fixes the first mistake. The chart shows how much faster that is for each number of guesses.',
   steps:['Press “Run one pass” a few times and watch where runs end.','Set the server to busy. The same guesses now cost more than they save.','Swap the drafter for a built-in head and compare.'],
@@ -184,7 +237,7 @@ defLab('spec',{ title:'Guess ahead, then check', concepts:[16,37], ask:'When doe
       if(s>2) goal('two'); if(s<1) goal('neg'); if(v.load==='m'&&best[0]===v.k) goal('best'); }
     draw(); } });
 
-/* 8 ---------- roofline */
+/* 9 ---------- roofline */
 defLab('roofline',{ title:'Is the GPU waiting for data or for maths?', concepts:[21,6,24,38], ask:'Which upgrade would actually make this server faster?',
   see:'Moving right means more maths for each byte read. On the slope the GPU waits for memory, on the flat part it waits for its own calculators. The dot is your workload and the corner is the best place to be.',
   steps:['Raise the batch from 1 and watch the dot climb the slope.','Make contexts longer. The dot stops short of the corner, however large the batch.','Switch to reading prompts. The dot jumps to the flat part.','On an H100, compare FP8 with 4-bit while reading prompts.'],
@@ -202,7 +255,7 @@ defLab('roofline',{ title:'Is the GPU waiting for data or for maths?', concepts:
       if(v.phase==='dec'&&at>=.85*F) goal('corner'); if(v.phase==='dec'&&v.ctx>=16384&&v.b>=1024&&I<cor) goal('stuck'); if(v.phase==='pre'&&I>cor&&v.prec==='fp8') flat8=true; if(flat8&&v.phase==='pre'&&v.prec==='int4'&&v.gpu!=='b200') goal('flat'); }
     draw(); } });
 
-/* 9 ---------- tiers */
+/* 10 ---------- tiers */
 defLab('tiers',{ title:'Fetch the notes or read again?', concepts:[25,33], ask:'Someone returns to a paused chat. What is the quickest way to pick it up?',
   see:'Four ways to get the same cache back into GPU memory. The top bar reads the whole conversation again. The others copy saved notes from slower, cheaper places. Shorter is better.',
   steps:['Start with a short chat and compare the disk with reading again.','Lengthen the chat until the disk wins.','Choose DeepSeek-V3. Its notes are smaller, so every copy shrinks.'],
@@ -219,7 +272,7 @@ defLab('tiers',{ title:'Fetch the notes or read again?', concepts:[25,33], ask:'
       if(r.ssd>r.re) goal('lose'); if(v.model==='l70'&&v.disks===1&&r.ssd<r.re) goal('win'); if(r.re/r.cpu>8) goal('cpu'); }
     draw(); } });
 
-/* 10 ---------- load */
+/* 11 ---------- load */
 function queueSim(load,mode,limit){ const R=rng(5),c=8,S=2,slots=Array(c).fill(0),lat=[]; let refused=0,ontime=0,n=2400; const norm=a=>{ const m=a.reduce((x,y)=>x+y)/a.length; return a.map(x=>x/m); }, SV=norm(Array.from({length:n},()=>Math.exp(.5*Math.sqrt(-2*Math.log(R()+1e-9))*Math.cos(6.283*R())))), AR=norm(Array.from({length:n},()=>-Math.log(1-R()))); let si=0; const svc=()=>S*SV[si++%n];
   if(mode==='closed'){ const N=Math.max(1,Math.round(load/100*c)),next=Array(N).fill(0); let done=0,end=0; for(let i=0;i<n;i++){ let u=0; for(let k=1;k<N;k++) if(next[k]<next[u]) u=k; let s=0; for(let k=1;k<c;k++) if(slots[k]<slots[s]) s=k; const t=next[u],st=Math.max(t,slots[s]),e=st+svc(); slots[s]=e; next[u]=e+.05; lat.push(st-t+.2); if(st-t<=2) ontime++; done++; end=Math.max(end,e); } return {p50:pct(lat,.5),p99:pct(lat,.99),refused:0,ok:ontime/n,rate:done/end,N}; }
   let t=0; const lam=load/100*c/S,starts=[]; for(let i=0;i<n;i++){ t+=AR[i]/lam; if(limit){ while(starts.length&&starts[0]<=t) starts.shift(); if(starts.length>=limit){ refused++; svc(); continue; } } let s=0; for(let k=1;k<c;k++) if(slots[k]<slots[s]) s=k; const st=Math.max(t,slots[s]); slots[s]=st+svc(); if(st>t) starts.push(st); lat.push(st-t+.2); if(st-t<=2) ontime++; }
@@ -239,7 +292,7 @@ defLab('load',{ title:'The queue, and how tests hide it', concepts:[26,27,28,3,4
       if(v.mode==='open'&&v.load<100&&s.p99>=5*s.p50) goal('tail'); if(v.mode==='open'&&!lim&&s.ok<.25) goal('collapse'); if(v.mode==='open'&&lim&&v.load>=120&&s.ok>=.65) goal('shed'); }
     draw(); } });
 
-/* 11 ---------- cost */
+/* 12 ---------- cost */
 defLab('cost',{ title:'Size a service and price it', concepts:[29,30,40], ask:'How many GPUs, and what does a million useful tokens really cost?',
   see:'A normal day, hour by hour. The solid part of each column is work you sold, the hatched part is capacity you paid for and did not use.',
   steps:['Look at the night hours first. That hatching is where the money goes.','Turn on scaling with demand.','Raise tokens per second per replica. Every technique in this course is a way to move that slider.'],
@@ -258,7 +311,7 @@ defLab('cost',{ title:'Size a service and price it', concepts:[29,30,40], ask:'H
       if(v.req===2e6&&v.peak===3&&v.out===300&&r.month<=start*.67) goal('third'); if(r.util>=.7) goal('util'); if(r.perM<1&&v.req>=2e6) goal('cheap'); }
     draw(); } });
 
-/* 12 ---------- structured */
+/* 13 ---------- structured */
 defLab('structured',{ title:'Only legal words allowed', concepts:[31], ask:'How can a model that picks words by chance always return valid JSON?',
   see:'The bars are the model’s own chances for its next piece of text. With the format rule on, pieces that would break the JSON are struck out before the choice is made.',
   steps:['Step through once with the rule on. See how often one struck-out option was tempting.','Turn the rule off and run 50 replies.','Look at a finished reply: the format is right, but nobody checked the temperature.'],

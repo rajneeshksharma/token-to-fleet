@@ -200,3 +200,113 @@ test('sitemap: lastmod moves only when the page changes', () => {
   dated.forEach(([, url, date]) => assert.ok(date <= today, `${url} is dated in the future: ${date}`));
   assert.ok(map.includes(`<url><loc>${SITE}how-to-run.html</loc></url>`));
 });
+const orderLab = () => new Function(['data_concepts_core.js', 'data_concepts.js', 'data_quiz.js', 'ui.js', 'engine.js', 'labs.js', 'play.js', 'recall.js', 'search.js'].map(read).join('\n') + ';return {orderSim,orderMove,orderSay,orderWon,ORDER_PRESETS,LABS,CHECKS,SOURCES,searchAll,lessonQuiz}')();
+test('prompt-order lab: the three presets reuse 0%, 25% and 82% of the prompt', () => {
+  const { orderSim, ORDER_PRESETS } = orderLab(), at = k => orderSim(ORDER_PRESETS[k], 1, 50000), pc = r => Math.round(r.rate * 100);
+  assert.deepStrictEqual([at('first').hit, pc(at('first'))], [0, 0]);
+  assert.deepStrictEqual([at('typical').hit, pc(at('typical'))], [800, 25]);
+  assert.deepStrictEqual(at('typical').rows.map(b => b.hit), [true, false, false, false, false, false], 'stable blocks under the timestamp are read again');
+  assert.deepStrictEqual(at('typical').rows.map(b => b.breaker), [false, true, false, false, false, false], 'only the timestamp is out of place');
+  const best = at('stable');
+  assert.deepStrictEqual([best.hit, best.total, best.max, pc(best)], [2600, 3170, 2600, 82]);
+  assert.strictEqual(Math.round(best.ttft * 1000), 217, '2,600 tokens at 12,000 tokens per second');
+  assert.strictEqual(best.cost.toFixed(2), '39.00', '2,600 tokens × 50,000 requests at $0.30 per million');
+  assert.ok(best.rows.every(b => !b.breaker), 'with every stable block first, nothing reusable is lost');
+});
+test('prompt-order lab: the cache stops at the first block that changes, in every order of the six blocks', () => {
+  // Tokens and stable blocks are typed here from the lab spec, so the lab's own table is checked against them.
+  const TOK = { sys: 800, tools: 1200, shots: 600, time: 20, doc: 400, user: 150 }, STABLE = { 1: ['sys', 'tools', 'shots'], 2: ['sys', 'shots', 'doc'] };
+  const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+  const { orderSim } = orderLab();
+  for (const round of [1, 2]) for (const order of perms(Object.keys(TOK))) {
+    const fixed = id => STABLE[round].includes(id), cut = order.findIndex(id => !fixed(id)), want = order.slice(0, cut).reduce((s, id) => s + TOK[id], 0), r = orderSim(order, round, 50000), at = `round ${round}: ${order}`;
+    assert.deepStrictEqual([r.hit, r.total, r.rows.map(b => b.id).join()], [want, 3170, order.join()], at);
+    r.rows.forEach((b, i) => {
+      assert.strictEqual(b.hit, i < cut, `${at}: block ${i + 1} is reused`);
+      assert.strictEqual(b.breaker, !fixed(b.id) && order.slice(i + 1).some(fixed), `${at}: block ${i + 1} is marked as a cache breaker`);
+    });
+  }
+});
+test('prompt-order lab: requests per day change the cost and nothing else', () => {
+  const { orderSim, ORDER_PRESETS } = orderLab(), few = orderSim(ORDER_PRESETS.stable, 1, 1000), many = orderSim(ORDER_PRESETS.stable, 1, 500000);
+  assert.deepStrictEqual([few.cost.toFixed(2), many.cost.toFixed(2)], ['0.78', '390.00']);
+  assert.deepStrictEqual([few.hit, few.rate, few.ttft], [2600, many.rate, many.ttft]);
+});
+test('prompt-order lab: round 1 is solved from the typical prompt within three presses, and one press is not enough', () => {
+  const { orderSim, orderMove, ORDER_PRESETS } = orderLab();
+  const reach = n => { let seen = [ORDER_PRESETS.typical]; for (let k = 0; k < n; k++) seen = seen.flatMap(o => o.flatMap((_, i) => [orderMove(o, i, -1), orderMove(o, i, 1)])); return seen.some(o => orderSim(o, 1, 50000).rate > 0.8); };
+  assert.ok(reach(3), 'more than 80% within three presses');
+  assert.ok(!reach(1), 'one press cannot carry the timestamp past two blocks');
+  const start = ['a', 'b', 'c'];
+  assert.deepStrictEqual(orderMove(start, 0, 1), ['b', 'a', 'c']);
+  assert.deepStrictEqual(orderMove(start, 2, -1), ['a', 'c', 'b']);
+  assert.deepStrictEqual(start, ['a', 'b', 'c'], 'a move returns a new order');
+  assert.deepStrictEqual([orderMove(start, 0, -1), orderMove(start, 2, 1)], [start, start], 'the first block cannot go up and the last cannot go down');
+});
+test('prompt-order lab: in round 2 the tools change per tenant, so the old best order breaks at block two and 57% is the ceiling', () => {
+  const { orderSim, ORDER_PRESETS } = orderLab(), old = orderSim(ORDER_PRESETS.stable, 2, 50000);
+  assert.deepStrictEqual([old.hit, Math.round(old.rate * 100)], [800, 25]);
+  assert.deepStrictEqual(old.rows.map(b => b.breaker), [false, true, false, true, false, false], 'the tools and the timestamp both sit above text that never changes');
+  assert.deepStrictEqual([old.rows[1].name, old.rows[1].stable, old.rows[4].name, old.rows[4].stable], ['Tool definitions — per-tenant set', false, 'Shared policy doc', true]);
+  assert.notStrictEqual(old.rows[4].sub, orderSim(ORDER_PRESETS.stable, 1, 50000).rows[4].sub, 'a shared document is no longer described as a different chunk per query');
+  const best = orderSim(['sys', 'shots', 'doc', 'tools', 'time', 'user'], 2, 50000);
+  assert.deepStrictEqual([best.hit, best.max, Math.round(best.rate * 100)], [1800, 1800, 57]);
+  assert.ok(best.rows.every(b => !b.breaker));
+});
+test('prompt-order lab: the verdict follows the hit rate, and says "cleared" only when told the rule was met', () => {
+  const { orderSim, orderSay, ORDER_PRESETS } = orderLab(), say = (order, round, fair) => orderSay(orderSim(order, round, 50000), round, fair);
+  assert.match(say(ORDER_PRESETS.first, 1, true), /0% — one 20-token timestamp just invalidated 2,600 reusable tokens\./);
+  assert.match(say(['doc', 'sys', 'tools', 'shots', 'time', 'user'], 1, true), /0% — one 400-token block just invalidated 2,600 reusable tokens\./);
+  assert.match(say(ORDER_PRESETS.typical, 1, true), /^<b>Mostly recomputed\.<\/b> Find the first block that changes every request — everything below it misses\.$/);
+  assert.match(say(['tools', 'shots', 'time', 'sys', 'doc', 'user'], 1, true), /Partial hit<\/b> — something volatile is still sitting above stable blocks\./);
+  const won = say(ORDER_PRESETS.stable, 1, true), shortcut = say(ORDER_PRESETS.stable, 1, false);
+  assert.match(won, /Challenge cleared: &gt;80% hit\.<\/b> Novel tokens are as late as they can be\. You moved the timestamp below 2,600 stable tokens\. That one move is the whole lab\./);
+  assert.ok(!shortcut.includes('Challenge cleared') && shortcut.includes('Novel tokens are as late as they can be.') && shortcut.includes('Reset'), 'reaching 82% is not a cleared challenge unless the rule was met');
+  assert.match(say(ORDER_PRESETS.stable, 2, false), /Mostly recomputed.*Yesterday’s stable block is today’s cache-breaker\./);
+  assert.ok(!say(['time', 'sys', 'tools', 'shots', 'doc', 'user'], 2, false).includes('Yesterday’s'), 'here the timestamp broke the cache, not the tools');
+  assert.match(say(['sys', 'shots', 'doc', 'tools', 'time', 'user'], 2, true), /Stability is a property of your traffic, not of the block\./);
+});
+test('prompt-order lab: round 1 is cleared within three moves, from an order that was not already solved', () => {
+  const { orderSim, orderWon, ORDER_PRESETS } = orderLab(), solved = orderSim(ORDER_PRESETS.stable, 1, 50000), open = orderSim(ORDER_PRESETS.typical, 1, 50000);
+  assert.strictEqual(orderWon(solved, 1, true, 3, false), true);
+  assert.strictEqual(orderWon(solved, 1, true, 4, false), false, 'a fourth move is one too many');
+  assert.strictEqual(orderWon(solved, 1, false, 2, false), false, 'starting from an order that is already solved does not count');
+  assert.strictEqual(orderWon(open, 1, true, 2, false), false, 'every stable block must come first');
+  assert.strictEqual(orderWon(orderSim(['sys', 'shots', 'doc', 'tools', 'time', 'user'], 2, 50000), 2, true, 1, false), false, 'round 2 has its own goal');
+  assert.strictEqual(orderWon(solved, 1, true, 5, true), true, 'a round cleared at move 2 stays cleared at move 5');
+  assert.strictEqual(orderWon(open, 1, true, 6, true), true, 'and while the learner tries other orders in the same run');
+});
+test('prompt-order lab: lesson 13 hosts it, the paged lab moves to lesson 14, and lesson 18 links to it', () => {
+  const { LABS } = orderLab(), ids = Object.keys(LABS);
+  assert.strictEqual(ids[ids.indexOf('paged') + 1], 'order', 'listed straight after the other lab about prefix caching');
+  assert.deepStrictEqual(LABS.order.concepts, [13, 18]);
+  assert.deepStrictEqual([CONCEPTS[12].lab, CONCEPTS[13].lab, LABS.paged.concepts[0]], ['order', 'paged', 14], 'lessons 13 and 14 each embed a lab whose main subject they are');
+  assert.ok(LABS.routing.prod.includes('Routing only helps if there is a hit to route to — <a href="#/labs/order">try the ordering lab</a>.'));
+});
+test('prompt-order lab: search and the field guide lead to it', () => {
+  const { searchAll, CHECKS, LABS } = orderLab();
+  for (const q of ['novel tokens', 'reorder the prompt', 'timestamp', 'cache hit', 'prompt order', 'prefix', 'ttft']) assert.ok(searchAll(q).some(r => r.href === '#/labs/order'), `"${q}" finds the lab`);
+  for (const q of ['timestamp', 'cache hit', 'prompt order', 'prefix', 'ttft']) assert.ok(searchAll(q).some(r => r.href === '#/guide' && r.title === 'Prompt ordering (prefix-cache hygiene)'), `"${q}" finds the field guide entry`);
+  CHECKS.forEach(c => assert.ok(LABS[c[2]], `${c[0]}: its lab exists`));
+  assert.strictEqual(CHECKS.find(c => c[0] === 'Prompt ordering (prefix-cache hygiene)')[2], 'order');
+});
+test('prompt-order lab: lesson 13 cites the book section the lab comes from', () => {
+  const { SOURCES } = orderLab(), i = SOURCES.findIndex(s => s[0].startsWith('Kiely, Inference Engineering')), page = require('../build.js').pages()['learn/prefix-caching.html'];
+  assert.ok(i > 0 && CONCEPTS[12].src.includes(i), 'lesson 13 lists the book among its sources');
+  assert.ok(page.includes(`href="${SOURCES[i][1]}"`), 'and its page links to it');
+});
+test('prompt-order lab: its quiz question is the first one a new learner meets in lesson 13, and saved answers keep their place', () => {
+  const { lessonQuiz } = orderLab(), mine = QUIZ.findIndex(q => q.q.startsWith('Your agent prompt is: timestamp, system prompt, tools, user message.'));
+  assert.match(QUIZ[35].q, /^After separating prefill and decode pools/, 'answers are saved by position, so new scenarios go after the first 36');
+  assert.ok(mine > 35);
+  assert.strictEqual(lessonQuiz(13, () => 0)[0], mine);
+  assert.strictEqual(lessonQuiz(13, i => i === mine ? 1 : 0)[0], 4, 'once it is answered, the least-attempted question comes next');
+  assert.deepStrictEqual(lessonQuiz(18, () => 0), [4], 'other lessons keep their order');
+  assert.deepStrictEqual(QUIZ.filter(q => /^(TTFT doubled after a deploy|Hit rate is 25%)/.test(q.q)).map(q => q.c), [[13, 9], [13]]);
+});
+test('the counts of labs and scenarios in typed copy match the data', () => {
+  const { LABS } = orderLab(), labs = Object.keys(LABS).length, file = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  assert.ok(read('shell.html').includes(`title="${labs} small experiments">Labs<small>${labs} experiments</small>`), 'the Labs item in the header');
+  assert.ok(file('README.md').includes(`| ${labs} experiments with goals`) && file('README.md').includes(`| ${QUIZ.length} production scenarios`), 'README.md');
+  assert.ok(file('docs/share-card.html').includes(`<b>${labs}</b> labs`), 'the share card');
+});

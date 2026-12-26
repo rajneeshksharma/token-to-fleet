@@ -23,10 +23,10 @@ So this is a practice ground in a browser tab. In the first example, two setting
 | Part | What you do there |
 |---|---|
 | **Learn** | 40 ideas in 8 levels. Each has a plain meaning, an everyday picture, the trade-off, real numbers and a "How to master it" section. Every idea also has [a page of its own](https://rajneeshksharma.github.io/token-to-fleet/learn/) |
-| **Labs** | 12 experiments with goals that tick themselves |
+| **Labs** | 13 experiments with goals that tick themselves |
 | **Playground** | A simulated service. Change the model, GPUs and engine settings, or solve 6 incidents under a budget |
-| **Recall** | 36 production scenarios, spaced flashcards and number drills |
-| **Field guide** | Symptom-to-fix table, 8-week plan, key numbers, formulas and sources. Every symptom also has [a page of its own](https://rajneeshksharma.github.io/token-to-fleet/questions/), such as [Why is my LLM slow to start answering?](https://rajneeshksharma.github.io/token-to-fleet/questions/why-is-my-llm-slow-to-start-answering.html) |
+| **Recall** | 39 production scenarios, spaced flashcards and number drills |
+| **Field guide** | Symptom-to-fix table, checks to make first, 8-week plan, key numbers, formulas and sources. Every symptom also has [a page of its own](https://rajneeshksharma.github.io/token-to-fleet/questions/), such as [Why is my LLM slow to start answering?](https://rajneeshksharma.github.io/token-to-fleet/questions/why-is-my-llm-slow-to-start-answering.html) |
 | **Search** | One box over ideas, labs, incidents and symptoms. Engine flags and metric names work too |
 
 ![The serving playground](docs/playground.png)

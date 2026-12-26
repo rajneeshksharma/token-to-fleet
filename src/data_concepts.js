@@ -33,7 +33,7 @@ const MASTER = {
 10:['A smaller `--max-num-batched-tokens` protects it. So do lower precision and more GPUs per replica.','`vllm:inter_token_latency_seconds` at P99, not the mean.','Chasing 5 ms per token for chat. People read at roughly 4 to 8 tokens per second.','Compare the average and P99 gap in the scheduler lab with chunking off, then on.'],
 11:['On by default in vLLM, SGLang and TensorRT-LLM. You tune its limits, not its existence.','`vllm:num_requests_running` should stay near full whenever requests are waiting.','Building your own batching in front of the engine. It adds delay and hides requests from the scheduler.','In the scheduler lab, switch from static to continuous and explain every hatched block that disappears.'],
 12:['The split shows up in every knob: token budget for prefill, sequence count for decode.','`vllm:request_prefill_time_seconds` against `vllm:request_decode_time_seconds`.','Buying more compute for a decode problem. Decode at small batch wants memory bandwidth.','For three products (chat, summaries, code completion) say which phase dominates and why.'],
-13:['`--enable-prefix-caching`. Then order prompts: fixed text first, changing text last.','`vllm:prefix_cache_hits` divided by `vllm:prefix_cache_queries`.','A timestamp, user name or random ID on line one. Everything after it misses.','Audit one prompt template. Move every changing field below the last fixed line.'],
+13:['`--enable-prefix-caching`. Then order prompts: fixed text first, changing text last.','`vllm:prefix_cache_hits` divided by `vllm:prefix_cache_queries`. If it is near zero on an agent workload, check line one of your template before you touch the server.','A timestamp, user name or random ID on line one. Everything after it misses.','Audit one prompt template. Move every changing field below the last fixed line.'],
 14:['Built in. `--max-num-seqs` and memory utilization decide how full the block pool gets.','`vllm:num_preemptions`. Any steady rise means blocks ran out mid-answer.','Reading “under 4% waste” as “memory solved”. Paging removes waste, not demand.','In the paged lab, trigger a rejection with contiguous slabs, then fit the same load with pages.'],
 15:['`--tensor-parallel-size`. Keep it inside one NVLink-connected server.','Time between tokens as GPUs are added. Expect less than a perfect halving.','Using one 8-GPU group when two 4-GPU replicas would serve more users at the same cost.','In the playground, compare 8 GPUs as 1×8, 2×4 and 4×2 on cost and first-token time.'],
 16:['`--spec-method` chooses the drafter and `--spec-tokens` sets how many tokens it drafts.','Accepted divided by drafted tokens: `vllm:spec_decode_num_accepted_tokens_per_pos` and its draft twin.','Leaving it on at peak load. With no spare compute, rejected guesses slow everyone down.','In the speculation lab, find the acceptance rate where speedup falls below 1× on a busy server.'],
@@ -199,7 +199,7 @@ const ASK = {
 36:'What is pipeline parallelism in LLM serving?', 37:'What are EAGLE and MTP built-in drafting?', 38:'What are FP8 and FP4 formats in LLM inference?', 39:'What is wide expert parallelism in LLM serving?', 40:'How do you design a whole LLM serving stack?',
 };
 const LAB_NOTE = {6:'For batching, move “Requests per step”. That control is the batch size.'};
-const LAB_OF = {1:'tokens',2:'kv',3:'scheduler',4:'load',5:'tokens',6:'roofline',7:'kv',8:'kv',9:'scheduler',10:'scheduler',11:'scheduler',12:'scheduler',13:'paged',14:'paged',15:'parallel',16:'spec',17:'scheduler',18:'routing',19:'parallel',20:'load'};
+const LAB_OF = {1:'tokens',2:'kv',3:'scheduler',4:'load',5:'tokens',6:'roofline',7:'kv',8:'kv',9:'scheduler',10:'scheduler',11:'scheduler',12:'scheduler',13:'order',14:'paged',15:'parallel',16:'spec',17:'scheduler',18:'routing',19:'parallel',20:'load'};
 // Sources (rows of SOURCES in data_quiz.js) and a command to run for each idea. Flags and metric names were checked against the vLLM documentation on 22 December 2026.
 const M70='meta-llama/Llama-3.3-70B-Instruct', seen=m=>`curl -s localhost:8000/metrics | grep -E '${m}'`;
 const REAL = {
@@ -215,7 +215,7 @@ const REAL = {
 10:{src:[2,18],cfg:`vllm serve ${M70} \\\n  --max-num-batched-tokens 2048\n`+seen('vllm:inter_token_latency_seconds')},
 11:{src:[24,12],cfg:`# Always on in vLLM. Watch requests join and leave the running batch.\n`+seen('vllm:num_requests_(running|waiting)')},
 12:{src:[17,2],cfg:seen('vllm:request_(prefill|decode)_time_seconds')},
-13:{src:[0,2],cfg:`vllm serve ${M70} \\\n  --enable-prefix-caching\n`+seen('vllm:prefix_cache_(hits|queries)')},
+13:{src:[0,2,27],cfg:`vllm serve ${M70} \\\n  --enable-prefix-caching\n`+seen('vllm:prefix_cache_(hits|queries)')},
 14:{src:[12,0],cfg:`vllm serve ${M70} \\\n  --max-num-seqs 128\n`+seen('vllm:num_preemptions')},
 15:{src:[1,5],cfg:`vllm serve ${M70} \\\n  --tensor-parallel-size 4`},
 16:{src:[3,15],cfg:`vllm serve ${M70} \\\n  --spec-method ngram \\\n  --spec-tokens 4`},

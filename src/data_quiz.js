@@ -216,6 +216,25 @@ take:'The shelf is full. Write smaller notes.',ex:'Name the limit first: here it
 ['Lower the precision of the decode workers a little further','They are already waiting for work.'],
 ['Speed up the network that carries the cache between them','The delay is before the cache exists.']],
 take:'Too many typists, not enough readers.',ex:'The right split depends on prompt length, answer length and hit rate, so it drifts. Watch queue depth per pool.'},
+// Answers are saved by position in this list, so new scenarios go at the end. lesson marks the one a lesson page shows first.
+{c:[13],lesson:13,q:'Your agent prompt is: timestamp, system prompt, tools, user message. Cache-hit rate is ~0%. First fix?',a:[
+['Move the timestamp below the tools','Fixed text then comes first, so the system prompt and the tools are read once and reused.'],
+['A bigger GPU with more memory bandwidth','Hardware doesn’t fix ordering.'],
+['Disable prefix caching on the server','It was never getting a chance to work.'],
+['Shorten the system prompt','Length isn’t the problem; position is.']],
+take:'A date stamped on page one makes every copy a new document.',ex:'Prefix caching reuses the longest beginning that matches an earlier request. With a timestamp first, the match ends at token one. Below the tools, everything above it is reused. Compare `vllm:prefix_cache_hits` with `vllm:prefix_cache_queries` before and after.'},
+{c:[13,9],q:'TTFT doubled after a deploy that only added “Current date: …” to the top of the system prompt. Why, and what’s the fix?',a:[
+['The date holds the time, so no prefix repeats. Move it into the user turn','Each token’s cache depends on every token before it. A change at the top leaves nothing to reuse.'],
+['The added line makes the prompt longer, and prefill time grows with each extra token','One line adds about ten tokens to thousands. That cannot double the wait.'],
+['The deploy emptied the cache, and it stays cold until enough traffic warms it','A cold cache refills within minutes. With the time in that line, the prefix never repeats.'],
+['Dates split into many small tokens, so tokenizing the prompt now takes longer','A date is about ten tokens, and tokenizing them takes microseconds.']],
+take:'One new line at the top, and the server reads the whole prompt as if for the first time.',ex:'Prefix caching matches from the first token and stops at the first difference. A date with the time in it differs on every request, so every request pays the full prefill again. A plain date still empties the cache once a day. Put it in the last message, after the fixed text.'},
+{c:[13],q:'Hit rate is 25% and the template starts with the system prompt. Where do you look next?',a:[
+['At the first block that changes on every request, and what sits below it','The cache stops there. Stable text below it is read again on every request.'],
+['At the server flags, since prefix caching is probably only half enabled','It is on or off. A cache that hits the system prompt every time is on.'],
+['At GPU memory, since cached blocks are probably being evicted too early','Eviction makes hits come and go. If the rate holds steady near the size of the system prompt, the template is the cause.'],
+['At the system prompt, which is probably too long to be cached in one piece','There is no such limit. The system prompt is the part that hits.']],
+take:'The cache worked until the first line that changes. Find that line.',ex:'A hit rate stuck near the size of the first fixed block means the prefix breaks right after it. Look for a timestamp, user name or ID in the next block, and move it below the tools and examples. The stable text under it then joins the cached prefix.'},
 ];
 // Something a backend engineer already runs, its nearest equivalent here, and the ideas that explain where the comparison stops.
 const BRIDGE = [
@@ -243,6 +262,10 @@ const TRIAGE = [
 ['Benchmarks good, production bad','Was the test closed-loop? Were lengths realistic?','Open-loop test with sampled production lengths',[27,26],'Why is my LLM slower in production than in benchmarks?'],
 ['JSON sometimes breaks','Is a schema enforced, or only requested in the prompt?','Constrained decoding plus schema text in the prompt',[31],'Why does my LLM sometimes return broken JSON?'],
 ];
+// A check to make in the prompt or the app before changing the server: its name, why it matters, and the lab to practise it in.
+const CHECKS = [
+['Prompt ordering (prefix-cache hygiene)','Keep fixed text first and changing text last. A timestamp, user name or random ID on line one makes every token after it miss the prefix cache, so the cache hit rate falls and time to first token (TTFT) rises.','order'],
+];
 const NUMBERS = [
 ['English text','1 token ≈ 0.75 words ≈ 4 characters'],
 ['Weights','2 GB per billion parameters at FP16, 1 GB at FP8, about 0.55 GB at 4-bit'],
@@ -267,7 +290,7 @@ const FORMULAS = [
 ];
 const PLAN = [
 ['Week 1','Levels 1 and 2','Two concepts a day, tokens and KV labs, then the first ten flashcards.','Explain the KV cache to a friend without the word “cache”.'],
-['Week 2','Level 3','Scheduler and paged labs until all goals are met.','Install vLLM, serve an 8B model, and watch `/metrics` while you send requests.'],
+['Week 2','Level 3','Scheduler, paged and prompt-order labs until all goals are met.','Install vLLM, serve an 8B model, and watch `/metrics` while you send requests.'],
 ['Week 3','Level 4','Speculation, parallelism and routing labs. First two playground incidents.','Turn prefix caching on and off and record the first-token time.'],
 ['Week 4','Level 5','Roofline and tiers labs. Number drills daily until ten in a row.','Predict your server’s time per token from bandwidth, then measure it.'],
 ['Week 5','Level 6','Load and cost labs. Remaining incidents.','Run `vllm bench serve` at five rates and plot goodput.'],
@@ -304,4 +327,5 @@ const SOURCES = [
 ['Orca (Yu et al.)','https://www.usenix.org/conference/osdi22/presentation/yu','Iteration-level scheduling, the origin of continuous batching'],
 ['vLLM: serve command reference','https://docs.vllm.ai/en/latest/cli/serve/','Every flag of vllm serve, with defaults'],
 ['vLLM: benchmark command','https://docs.vllm.ai/en/latest/benchmarking/cli/','vllm bench serve, request rate and concurrency'],
+['Kiely, Inference Engineering, §5.3.1','https://www.baseten.co/inference-engineering/book/05-techniques/caching/','Prefix caching: “ensure that novel tokens are as late in your context as possible.”'],
 ];

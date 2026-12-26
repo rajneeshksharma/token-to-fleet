@@ -16,6 +16,8 @@ function quizCard(host,qi,o={}){ // renders one question; o.done(correct,conf) a
     if(o.next){ const n=$('#qnext',host); n.onclick=()=>o.done(ok,conf); n.focus({preventScroll:true}); n.scrollIntoView({block:'nearest'}); } else if(o.done) o.done(ok,conf); });
   host._key=e=>{ if(pick===-1){ return; } const i=+e.key-1; if(i>=0&&i<4){ choose(opts[i]); e.preventDefault(); } };
 }
+// The scenarios a lesson page can show, best first: about this idea above all, then least attempted, then the one written for this lesson.
+const lessonQuiz=(id,tried)=>QUIZ.map((q,i)=>i).filter(i=>QUIZ[i].c.includes(id)).sort((a,b)=>(QUIZ[a].c[0]===id?0:1)-(QUIZ[b].c[0]===id?0:1)||tried(a)-tried(b)||(QUIZ[b].lesson===id)-(QUIZ[a].lesson===id));
 const RC={ses:null,lvl:0,all:false,drill:null,flash:null};
 // A scenario is yours once you have mastered every idea it draws on. Anything else is asked only in a diagnostic.
 const quizPool=(mastered,lvl,all)=>QUIZ.map((q,i)=>i).filter(i=>(!lvl||QUIZ[i].c.some(id=>CONCEPTS[id-1].level===lvl))&&(all||QUIZ[i].c.every(id=>mastered.includes(id))));
